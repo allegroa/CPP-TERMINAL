@@ -86,6 +86,11 @@ public:
     /// Registra listener per la persistenza su database
     void set_snapshot_listener(SentimentSnapshotListener listener);
 
+    /// Carica snapshot sentiment da file JSON (es. cryptopulse_sentiment.json)
+    /// Se il file è presente e valido, popola la cache con i simboli presenti.
+    /// Restituisce il numero di snapshot caricati con successo.
+    std::size_t load_from_json_file(const std::string& file_path, std::int64_t now_ms);
+
     // =========================================================================
     // Supporto Replay Deterministico L2 (Zero Lookahead)
     // =========================================================================

@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <fstream>
 
 namespace cpp_terminal::ai {
 
@@ -244,6 +245,43 @@ std::map<std::string, SentimentSnapshot> SentimentService::get_all_snapshots(std
 void SentimentService::set_snapshot_listener(SentimentSnapshotListener listener) {
     std::lock_guard lock(mutex_);
     listener_ = std::move(listener);
+}
+
+std::size_t SentimentService::load_from_json_file(const std::string& file_path, std::int64_t now_ms) {
+    std::size_t loaded_count = 0;
+    try {
+        std::ifstream ifs(file_path);
+        if (!ifs.is_open()) {
+            return 0;
+        }
+        nlohmann::json root = nlohmann::json::parse(ifs);
+        if (!root.contains("symbols") || !root["symbols"].is_object()) {
+            return 0;
+        }
+
+        std::string model = root.value("model", "qwen3.8:27b");
+
+        for (auto& [sym, val] : root["symbols"].items()) {
+            if (!val.is_object()) continue;
+
+            SentimentSnapshot snap;
+            snap.ts_msc = now_ms;
+            snap.ttl_ms = config_.ttl_ms > 0 ? config_.ttl_ms : bot26::scheduler::kDefaultSentimentTtl;
+            safe_copy_str(snap.scope.data(), snap.scope.size(), sym);
+            safe_copy_str(snap.source.data(), snap.source.size(), "JSON_FALLBACK");
+            safe_copy_str(snap.model_version.data(), snap.model_version.size(), model);
+
+            snap.score = val.value("score", 0.0);
+            snap.confidence = val.value("confidence", 0.5);
+            snap.is_stale = false;
+
+            update_snapshot(snap);
+            ++loaded_count;
+        }
+    } catch (...) {
+        return 0;
+    }
+    return loaded_count;
 }
 
 void SentimentService::set_replay_mode(bool enable) noexcept {
