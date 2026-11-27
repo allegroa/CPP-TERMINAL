@@ -1,5 +1,6 @@
 #include "bridge/mt5_session.hpp"
 
+#include "protocol/binary_v2.hpp"
 #include "protocol/hmac_auth.hpp"
 
 #include <nlohmann/json.hpp>
@@ -202,14 +203,41 @@ void Mt5Session::do_write() {
 }
 
 void Mt5Session::handle_message(const protocol::DecodedMessage& msg) {
+    const auto type = static_cast<protocol::MsgType>(msg.header.msg_type);
+    const auto now_us = clock_.monotonic_us();
+
+    // Gestione ad altissima frequenza per frame binari (es. TickV2 50B con kFlagBinary)
+    if ((msg.header.flags & protocol::kFlagBinary) != 0) {
+        if (!authenticated_) {
+            spdlog::warn("Sessione #{} ha inviato frame binario prima di HELLO", session_id_);
+            close_on_io();
+            return;
+        }
+
+        if (type == protocol::MsgType::Tick) {
+            protocol::TickMsg tick;
+            if (protocol::decode_tick_v2(msg.payload, tick)) {
+                if (tick.symbol.empty() && tick.sym_id < subscribe_symbols_.size()) {
+                    tick.symbol = subscribe_symbols_[tick.sym_id];
+                }
+                if (registry_) {
+                    registry_->on_tick(key_, tick, now_us);
+                }
+                if (callbacks_.on_tick) {
+                    callbacks_.on_tick(key_, tick);
+                }
+            } else {
+                spdlog::warn("Decodifica binaria TickV2 fallita su sessione #{}", session_id_);
+            }
+            return;
+        }
+    }
+
     const auto j = nlohmann::json::parse(msg.payload_text(), nullptr, false);
     if (j.is_discarded() || !j.is_object()) {
         spdlog::warn("Payload JSON invalido su sessione #{}", session_id_);
         return;
     }
-
-    const auto type = static_cast<protocol::MsgType>(msg.header.msg_type);
-    const auto now_us = clock_.monotonic_us();
 
     if (!authenticated_) {
         if (type != protocol::MsgType::Hello) {
@@ -373,6 +401,7 @@ void Mt5Session::handle_hello(const nlohmann::json& payload) {
     key_ = core::AccountKey{hello.server, hello.login};
     channel_ = hello.channel;
     hello_info_ = hello;
+    subscribe_symbols_ = policy.subscribe_symbols;
     parser_.set_max_frame_bytes(policy.max_frame_bytes);
 
     const auto now_us = clock_.monotonic_us();

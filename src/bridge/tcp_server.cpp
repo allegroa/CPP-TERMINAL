@@ -304,7 +304,18 @@ AccountAuthPolicy Mt5TcpServer::evaluate_policy(const protocol::HelloMsg& hello)
     pol.accepted = true;
     pol.label = hello.server;
     pol.max_frame_bytes = config_.server.default_max_frame_bytes;
-    pol.subscribe_symbols = {"EURUSD", "GBPUSD"};
+    // Default 20 coppie FX-G8 (ARC-02 / ALG-06)
+    pol.subscribe_symbols = {
+        "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD",
+        "NZDUSD", "USDCAD", "EURGBP", "EURJPY", "EURCHF",
+        "EURAUD", "EURNZD", "EURCAD", "GBPJPY", "GBPCHF",
+        "GBPAUD", "GBPCAD", "AUDJPY", "AUDCAD", "NZDJPY"
+    };
+
+    if (hello.margin_mode != core::MarginMode::Hedging) {
+        spdlog::warn("Account {}:{} margin_mode non e' HEDGING (valore={}) - Ammissione in POOL_DEMO sara' bloccata (ERR-16)",
+                     hello.server, hello.login, static_cast<int>(hello.margin_mode));
+    }
 
     for (const auto& acc : config_.accounts) {
         const bool server_match = (acc.server == hello.server);

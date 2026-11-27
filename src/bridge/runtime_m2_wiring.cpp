@@ -68,7 +68,13 @@ std::vector<std::string> resolve_account_symbols(
             return acc.symbol_whitelist;
         }
     }
-    return {"EURUSD", "GBPUSD"};
+    // Default: 20 coppie FX-G8 (ARC-02 / UniverseSelector)
+    return {
+        "EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD",
+        "NZDUSD", "USDCAD", "EURGBP", "EURJPY", "EURCHF",
+        "EURAUD", "EURNZD", "EURCAD", "GBPJPY", "GBPCHF",
+        "GBPAUD", "GBPCAD", "AUDJPY", "AUDCAD", "NZDJPY"
+    };
 }
 
 void request_history_bars_async(

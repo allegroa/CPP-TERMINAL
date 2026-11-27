@@ -101,6 +101,91 @@ uint CT_ReadU32LE(const uchar &src[], const int off)
         | ((uint)src[off + 3] << 24);
 }
 
+union CTDoubleToUlong
+{
+   double d;
+   ulong  u;
+};
+
+void CT_WriteU64LE(uchar &dst[], const int off, const ulong v)
+{
+   for(int i = 0; i < 8; ++i)
+      dst[off + i] = (uchar)((v >> (i * 8)) & 0xFF);
+}
+
+void CT_WriteI64LE(uchar &dst[], const int off, const long v)
+{
+   CT_WriteU64LE(dst, off, (ulong)v);
+}
+
+void CT_WriteF64LE(uchar &dst[], const int off, const double v)
+{
+   CTDoubleToUlong conv;
+   conv.d = v;
+   CT_WriteU64LE(dst, off, conv.u);
+}
+
+ulong CT_ReadU64LE(const uchar &src[], const int off)
+{
+   ulong v = 0;
+   for(int i = 0; i < 8; ++i)
+      v |= ((ulong)src[off + i] << (i * 8));
+   return v;
+}
+
+double CT_ReadF64LE(const uchar &src[], const int off)
+{
+   CTDoubleToUlong conv;
+   conv.u = CT_ReadU64LE(src, off);
+   return conv.d;
+}
+
+// Costruisce un frame TickV2 binario da 66 byte (16B header + 50B payload con CT_FLAG_BINARY)
+bool CT_BuildBinaryTickPacket(const ushort sym_id,
+                              const long time_msc,
+                              const double bid,
+                              const double ask,
+                              const double last,
+                              const long vol,
+                              const uint flags,
+                              const uint stream_seq,
+                              const uchar channel,
+                              const uchar epoch_lo,
+                              uchar &packet[])
+{
+   ArrayResize(packet, CT_HEADER_BYTES + 50);
+   CT_WriteU16LE(packet, 0, CT_FRAME_MAGIC);
+   packet[2] = (uchar)CT_PROTO_VERSION;
+   packet[3] = (uchar)CT_MSG_TICK;
+   CT_WriteU16LE(packet, 4, (ushort)(CT_FLAG_BINARY | CT_FLAG_PRIORITY));
+   packet[6] = channel;
+   packet[7] = epoch_lo;
+   CT_WriteU32LE(packet, 8, stream_seq);
+   CT_WriteU32LE(packet, 12, 50);
+
+   CT_WriteU16LE(packet, 16 + 0, sym_id);
+   CT_WriteI64LE(packet, 16 + 2, time_msc);
+   CT_WriteF64LE(packet, 16 + 10, bid);
+   CT_WriteF64LE(packet, 16 + 18, ask);
+   CT_WriteF64LE(packet, 16 + 26, last);
+   CT_WriteI64LE(packet, 16 + 34, vol);
+   CT_WriteU32LE(packet, 16 + 42, flags);
+   CT_WriteU32LE(packet, 16 + 46, stream_seq);
+   return true;
+}
+
+int CT_ExtractStrategyId(const long magic)
+{
+   if(magic <= 0 || (magic & 0x80000000) != 0 || (magic & 0x40000000) == 0)
+      return 0;
+   return (int)((magic >> 20) & 0x3FF);
+}
+
+bool CT_IsManagedStrategyId(const int sid, const int min_id = 101, const int max_id = 399)
+{
+   return (sid >= min_id && sid <= max_id);
+}
+
 // Converte stringa UTF-8 senza terminatore null finale
 void CT_StringToUtf8Bytes(const string text, uchar &out[])
 {

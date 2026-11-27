@@ -20,7 +20,8 @@ input int               InpPort        = 26500;         // Porta TCP server C++
 input string            InpSecret      = "";            // Segreto HMAC (copiare da GUI 'COPIA HMAC')
 input int               InpTimerMs     = 15;            // Frequenza timer ms (10-20ms consigliato)
 input int               InpSnapshotMs  = 1000;          // Intervallo snapshot conto in ms
-input string            InpSymbolsCsv  = "EURUSD,GBPUSD"; // Simboli iniziali DATA separati da virgola
+input string            InpSymbolsCsv  = "EURUSD,GBPUSD,USDJPY,USDCHF,AUDUSD,NZDUSD,USDCAD,EURGBP,EURJPY,EURCHF,EURAUD,EURNZD,EURCAD,GBPJPY,GBPCHF,GBPAUD,GBPCAD,AUDJPY,AUDCAD,NZDJPY"; // 20 coppie FX-G8 (ARC-02/ALG-06)
+input bool              InpBinaryTicks = true;          // Negoziazione forzata Binary v2 LE (TickV2 50B)
 
 // Stato connessione e protocollo
 int           g_sock             = INVALID_HANDLE;
@@ -1284,20 +1285,30 @@ void StreamMultiSymbolTicks()
          if(SocketIsWritable(g_sock) <= 0 && t + 1 < count)
             continue;
 
-         string js = "{";
-         js += "\"sym_id\":" + IntegerToString(i) + ",";
-         js += "\"symbol\":\"" + CT_JsonEscape(g_symbols[i]) + "\",";
-         js += "\"time_msc\":" + IntegerToString(tk.time_msc) + ",";
-         js += "\"bid\":" + DoubleToString(tk.bid, digits) + ",";
-         js += "\"ask\":" + DoubleToString(tk.ask, digits) + ",";
-         js += "\"last\":" + DoubleToString(tk.last, digits) + ",";
-         js += "\"vol\":" + IntegerToString((long)tk.volume) + ",";
-         js += "\"flags\":" + IntegerToString((long)tk.flags) + ",";
-         js += "\"stream_seq\":" + IntegerToString((long)(++g_stream_seq));
-         js += "}";
+         if(InpBinaryTicks)
+         {
+            uchar tick_pkt[];
+            CT_BuildBinaryTickPacket((ushort)i, tk.time_msc, tk.bid, tk.ask, tk.last, (long)tk.volume, (uint)tk.flags, ++g_stream_seq, (uchar)CT_CH_DATA, (uchar)(g_epoch & 0xFF), tick_pkt);
+            if(!CT_SocketSendPacket(g_sock, tick_pkt))
+               return;
+         }
+         else
+         {
+            string js = "{";
+            js += "\"sym_id\":" + IntegerToString(i) + ",";
+            js += "\"symbol\":\"" + CT_JsonEscape(g_symbols[i]) + "\",";
+            js += "\"time_msc\":" + IntegerToString(tk.time_msc) + ",";
+            js += "\"bid\":" + DoubleToString(tk.bid, digits) + ",";
+            js += "\"ask\":" + DoubleToString(tk.ask, digits) + ",";
+            js += "\"last\":" + DoubleToString(tk.last, digits) + ",";
+            js += "\"vol\":" + IntegerToString((long)tk.volume) + ",";
+            js += "\"flags\":" + IntegerToString((long)tk.flags) + ",";
+            js += "\"stream_seq\":" + IntegerToString((long)(++g_stream_seq));
+            js += "}";
 
-         if(!SendJsonPacket((uchar)CT_MSG_TICK, 0, g_stream_seq, js))
-            return;
+            if(!SendJsonPacket((uchar)CT_MSG_TICK, 0, g_stream_seq, js))
+               return;
+         }
 
          g_last_tick_msc[i] = tk.time_msc;
          g_last_bid[i]      = tk.bid;

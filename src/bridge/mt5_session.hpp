@@ -67,6 +67,7 @@ public:
     [[nodiscard]] const core::AccountKey& account_key() const noexcept { return key_; }
     [[nodiscard]] protocol::Channel channel() const noexcept { return channel_; }
     [[nodiscard]] const protocol::HelloMsg& hello_info() const noexcept { return hello_info_; }
+    [[nodiscard]] const std::vector<std::string>& subscribe_symbols() const noexcept { return subscribe_symbols_; }
 
 private:
     void arm_auth_timer();
@@ -97,6 +98,7 @@ private:
     core::AccountKey key_;
     protocol::Channel channel_ = protocol::Channel::Ctrl;
     protocol::HelloMsg hello_info_;
+    std::vector<std::string> subscribe_symbols_;
     protocol::FrameStreamParser parser_;
     std::array<std::uint8_t, 16384> read_buf_{};
     std::deque<std::vector<std::uint8_t>> tx_queue_;

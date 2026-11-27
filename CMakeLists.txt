@@ -335,6 +335,7 @@ if(CPP_TERMINAL_BUILD_TESTS)
         tests/unit/test_s2_capital_universe.cpp
         tests/unit/test_s3_scheduler_fsm.cpp
         tests/unit/test_s4_promotion_demotion.cpp
+        tests/unit/test_s5_bridge_20sym_100bot.cpp
     )
     target_link_libraries(cpp_terminal_tests PRIVATE
         cpp_terminal_core
