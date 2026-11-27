@@ -945,7 +945,34 @@ void MainWindow::refresh_ui_snapshot() {
     }
 
     if (agent_timeline_dock_ != nullptr) {
-        agent_timeline_dock_->update_snapshot(snap, clock_ ? clock_->wall_ms() : 0);
+        core::UiSnapshot enriched_snap = snap;
+        const auto now_ms = clock_ ? clock_->wall_ms() : 0;
+
+        if (!sentiment_service_) {
+            sentiment_service_ = std::make_unique<cpp_terminal::ai::SentimentService>();
+        }
+
+        // Verifica e caricamento periodico da cryptopulse_sentiment.json (ogni 2 secondi)
+        if (now_ms - last_sentiment_file_check_ms_ >= 2000LL) {
+            last_sentiment_file_check_ms_ = now_ms;
+            const std::string sentiment_path = "G:/Il mio Drive/GESTIONE TITS/99_PROGETTI/P2606 - Bot26/cryptopulse_sentiment.json";
+            sentiment_service_->load_from_json_file(sentiment_path, now_ms);
+        }
+
+        const auto active_sym = selected_symbol_.empty() ? "EURUSD" : selected_symbol_;
+        auto sent_snap = sentiment_service_->get_sentiment(active_sym, now_ms);
+
+        if (!sent_snap.is_stale) {
+            enriched_snap.latest_sentiment = sent_snap;
+            enriched_snap.cluster_node.state = bot26::scheduler::ClusterNodeState::Online;
+            std::memcpy(enriched_snap.cluster_node.node_id.data(), "AA-LT", 5);
+        } else {
+            enriched_snap.latest_sentiment = sent_snap;
+            enriched_snap.cluster_node.state = bot26::scheduler::ClusterNodeState::Offline;
+            std::memcpy(enriched_snap.cluster_node.node_id.data(), "AA-LT", 5);
+        }
+
+        agent_timeline_dock_->update_snapshot(enriched_snap, now_ms);
     }
 
     if (!smoke_mode_ && strategy_host_ != nullptr && clock_ != nullptr) {

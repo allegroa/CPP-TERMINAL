@@ -16,6 +16,7 @@
 #include "storage/intent_journal.hpp"
 #include "storage/persistence_writer.hpp"
 #include "strategy/strategy_host.hpp"
+#include "ai/sentiment_service.hpp"
 
 #include <QByteArray>
 #include <QMainWindow>
@@ -196,6 +197,10 @@ private:
     QLineEdit* log_filter_edit_ = nullptr;
     QCheckBox* log_autoscroll_chk_ = nullptr;
     QTimer snapshot_timer_;
+
+    // AI Sentiment & Cluster State (ARC-02 / D10)
+    std::unique_ptr<cpp_terminal::ai::SentimentService> sentiment_service_;
+    std::int64_t last_sentiment_file_check_ms_{0};
 };
 
 }  // namespace cpp_terminal::ui
