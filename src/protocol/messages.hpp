@@ -30,6 +30,7 @@ namespace cpp_terminal::protocol {
 [[nodiscard]] inline Channel parse_channel(std::string_view s) noexcept {
     if (s == "DATA" || s == "data") return Channel::Data;
     if (s == "EXEC" || s == "exec") return Channel::Exec;
+    if (s == "WORKER" || s == "worker") return Channel::Worker;
     return Channel::Ctrl;
 }
 

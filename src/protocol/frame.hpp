@@ -38,14 +38,19 @@ enum class MsgType : std::uint8_t {
     ClosePosition = 23,
     CancelOrder = 24,
     CmdAck = 25,
-    CmdReply = 26
+    CmdReply = 26,
+    SentimentQuery = 27,
+    InferRequest = 28,
+    JobSubmit = 29,
+    JobResult = 30
 };
 
-// Canali logici/fisici della connessione MT5
+// Canali logici/fisici della connessione MT5 e AI-Link
 enum class Channel : std::uint8_t {
     Ctrl = 0,
     Data = 1,
-    Exec = 2
+    Exec = 2,
+    Worker = 3
 };
 
 // Bitmask flag del frame header

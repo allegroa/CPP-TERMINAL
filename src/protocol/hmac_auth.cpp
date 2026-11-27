@@ -209,6 +209,7 @@ std::string_view channel_to_string(Channel ch) noexcept {
     switch (ch) {
         case Channel::Data: return "DATA";
         case Channel::Exec: return "EXEC";
+        case Channel::Worker: return "WORKER";
         case Channel::Ctrl:
         default: return "CTRL";
     }

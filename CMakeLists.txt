@@ -195,6 +195,8 @@ add_library(cpp_terminal_core STATIC
     src/scheduler/universe_selector.cpp
     src/scheduler/multi_agent_scheduler.cpp
     src/scheduler/promotion_evaluator.cpp
+    src/ai/sentiment_service.cpp
+    src/ai/ai_link_client.cpp
 )
 target_include_directories(cpp_terminal_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(cpp_terminal_core PUBLIC
@@ -336,6 +338,7 @@ if(CPP_TERMINAL_BUILD_TESTS)
         tests/unit/test_s3_scheduler_fsm.cpp
         tests/unit/test_s4_promotion_demotion.cpp
         tests/unit/test_s5_bridge_20sym_100bot.cpp
+        tests/unit/test_s6_sentiment_ailink.cpp
     )
     target_link_libraries(cpp_terminal_tests PRIVATE
         cpp_terminal_core
