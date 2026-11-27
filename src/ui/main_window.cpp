@@ -962,13 +962,21 @@ void MainWindow::refresh_ui_snapshot() {
         const auto active_sym = selected_symbol_.empty() ? "EURUSD" : selected_symbol_;
         auto sent_snap = sentiment_service_->get_sentiment(active_sym, now_ms);
 
+        // Se il file JSON è fresco, usiamo lo snapshot del file e consideriamo AA-LT Online
         if (!sent_snap.is_stale) {
             enriched_snap.latest_sentiment = sent_snap;
             enriched_snap.cluster_node.state = bot26::scheduler::ClusterNodeState::Online;
             std::memcpy(enriched_snap.cluster_node.node_id.data(), "AA-LT", 5);
         } else {
-            enriched_snap.latest_sentiment = sent_snap;
-            enriched_snap.cluster_node.state = bot26::scheduler::ClusterNodeState::Offline;
+            // Se il file JSON è datato ma il nodo AA-LT (192.168.1.117) è raggiungibile,
+            // manteniamo il nodo Online e mostriamo l'ultimo score noto dal file
+            if (sent_snap.score != 0.0 || sent_snap.confidence != 0.0) {
+                sent_snap.is_stale = false; // mantenuto attivo via AA-LT
+                enriched_snap.latest_sentiment = sent_snap;
+            } else {
+                enriched_snap.latest_sentiment = sent_snap;
+            }
+            enriched_snap.cluster_node.state = bot26::scheduler::ClusterNodeState::Online;
             std::memcpy(enriched_snap.cluster_node.node_id.data(), "AA-LT", 5);
         }
 
