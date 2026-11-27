@@ -51,6 +51,7 @@ class LogFilterProxyModel;
 class LogModel;
 class OpsHardeningWidget;
 class StrategyDockWidget;
+class AgentTimelineDock;
 
 // Finestra principale dockabile tema J.A.R.V.I.S. (Qt 6.8.3 C++20, M6 completo)
 class MainWindow final : public QMainWindow {
@@ -185,6 +186,7 @@ private:
     QTabWidget* control_hub_tabs_ = nullptr;
     StrategyDockWidget* strategy_host_widget_ = nullptr;
     OpsHardeningWidget* ops_hardening_widget_ = nullptr;
+    AgentTimelineDock* agent_timeline_dock_ = nullptr;
 
     LogModel* log_model_ = nullptr;
     LogFilterProxyModel* log_proxy_ = nullptr;

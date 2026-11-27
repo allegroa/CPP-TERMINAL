@@ -14,6 +14,7 @@
 #include "ui/models/log_model.hpp"
 #include "ui/ops_hardening_widget.hpp"
 #include "ui/strategy_dock_widget.hpp"
+#include "ui/agent_timeline_dock.hpp"
 
 #include <QAbstractItemView>
 #include <QButtonGroup>
@@ -56,7 +57,7 @@ namespace cpp_terminal::ui {
 
 namespace {
 
-constexpr int kLayoutVersion = 6;
+constexpr int kLayoutVersion = 7;
 
 void set_cell_text(QTableWidget* table, int row, int col, const QString& text) {
     if (auto* existing = table->item(row, col); existing != nullptr) {
@@ -635,13 +636,25 @@ void MainWindow::setup_docks() {
 
     splitDockWidget(blotter_dock, log_dock, Qt::Horizontal);
 
+    // 6. Dock Inferiore: Agent Timeline Scheduler (UI-03 / ARC-02, kLayoutVersion = 7)
+    agent_timeline_dock_ = new AgentTimelineDock(this);
+    addDockWidget(Qt::BottomDockWidgetArea, agent_timeline_dock_);
+    tabifyDockWidget(blotter_dock, agent_timeline_dock_);
+    connect(agent_timeline_dock_, &AgentTimelineDock::agent_inspected, this, [this](int /*strategy_id*/, std::int64_t /*segment_id*/, const QString& symbol) {
+        if (!symbol.isEmpty()) {
+            selected_symbol_ = symbol.toStdString();
+            request_selected_chart_history(true);
+        }
+    });
+
     accounts_dock->setMinimumWidth(415);
     market_dock->setMinimumHeight(165);
     control_hub_dock->setMinimumWidth(440);
     blotter_dock->setMinimumHeight(200);
     log_dock->setMinimumHeight(200);
+    agent_timeline_dock_->setMinimumHeight(220);
     resizeDocks({accounts_dock, control_hub_dock}, {415, 445}, Qt::Horizontal);
-    resizeDocks({blotter_dock, log_dock}, {820, 800}, Qt::Horizontal);
+    resizeDocks({blotter_dock, log_dock, agent_timeline_dock_}, {820, 800, 800}, Qt::Horizontal);
 }
 
 void MainWindow::select_control_hub_tab(int index) {
@@ -929,6 +942,10 @@ void MainWindow::refresh_ui_snapshot() {
 
     if (strategy_host_widget_ != nullptr) {
         strategy_host_widget_->update_from_snapshot(snap);
+    }
+
+    if (agent_timeline_dock_ != nullptr) {
+        agent_timeline_dock_->update_snapshot(snap, clock_ ? clock_->wall_ms() : 0);
     }
 
     if (!smoke_mode_ && strategy_host_ != nullptr && clock_ != nullptr) {

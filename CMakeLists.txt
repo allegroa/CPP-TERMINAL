@@ -265,6 +265,10 @@ if(CPP_TERMINAL_BUILD_GUI)
         src/ui/ops_hardening_widget.cpp
         src/ui/strategy_dock_widget.hpp
         src/ui/strategy_dock_widget.cpp
+        src/ui/agent_timeline_widget.hpp
+        src/ui/agent_timeline_widget.cpp
+        src/ui/agent_timeline_dock.hpp
+        src/ui/agent_timeline_dock.cpp
         src/ui/launch_bot_dialog.hpp
         src/ui/launch_bot_dialog.cpp
         src/ui/main_window.hpp
@@ -339,6 +343,7 @@ if(CPP_TERMINAL_BUILD_TESTS)
         tests/unit/test_s4_promotion_demotion.cpp
         tests/unit/test_s5_bridge_20sym_100bot.cpp
         tests/unit/test_s6_sentiment_ailink.cpp
+        tests/unit/test_s7_timeline_ui.cpp
     )
     target_link_libraries(cpp_terminal_tests PRIVATE
         cpp_terminal_core

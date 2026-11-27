@@ -8,6 +8,7 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 data/*.bin
+data/secrets/
 
 # File di log runtime
 logs/
