@@ -3,13 +3,13 @@ document_id: UI-03
 tipo: UI
 titolo: AgentTimelineDock e AgentTimelineWidget OpenGL (Timeline Multi-Bot Ordinata per Efficienza)
 descrizione: Pannello dockabile Qt 6.8.3 con timeline scorrevole OpenGL multi-corsia per 100+ bot, ordinamento di default per efficienza decrescente, segmenti P&L, barra cap valuta G8, badge nodi AI e azioni operatore vincolate a CTR-01.
-versione: "1.0"
+versione: "1.1"
 stato_doc: APPROVED
-stato_implementazione: NOT_STARTED
-stato_qualifica: NOT_STARTED
+stato_implementazione: IMPLEMENTED
+stato_qualifica: SW_VERIFIED
 owner: UI Desktop Qt6
 ultimo_aggiornamento: 2026-11-27
-supersedes: null
+supersedes: "UI-03 v1.0"
 dipendenze:
   - ARC-02
   - UI-01

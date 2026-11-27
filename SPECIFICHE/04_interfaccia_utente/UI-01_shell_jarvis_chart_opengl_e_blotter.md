@@ -3,13 +3,13 @@ document_id: UI-01
 tipo: UI
 titolo: Shell J.A.R.V.I.S., FinancialChart OpenGL, Accounts, Blotter e Log
 descrizione: Interfaccia desktop principale Qt 6.8.3 in tema olografico nero/blu elettrico, backdrop 6 anelli animato, grafico GPU OpenGL con order-entry drag-and-drop e modelli virtualizzati
-versione: "2.2"
+versione: "2.3"
 stato_doc: APPROVED
 stato_implementazione: IMPLEMENTED
 stato_qualifica: SW_VERIFIED
 owner: UI Desktop Qt6
-ultimo_aggiornamento: 2026-11-26
-supersedes: null
+ultimo_aggiornamento: 2026-11-27
+supersedes: "UI-01 v2.2"
 dipendenze:
   - ARC-01
   - CTR-01
@@ -64,7 +64,7 @@ Questa specifica definisce l'ambiente grafico primario di `app_gui.exe` (100% C+
 | **Accenti Primari** | Blu elettrico `#0088FF`, Ciano primario `#00E5FF`, Highlight `#33F6FF` |
 | **Pannelli (`HudFrame`)** | Vetro scuro traslucido `rgba(4, 12, 24, 205)`, bordo HUD e **corner brackets luminescenti** |
 | **Stati Operativi** | `READY` `#00E5FF` · `PROFIT` `#00FFAA` · `DEGRADED` Ambra `#FFB000` · `LOSS / KILL` Rosso `#FF2244` |
-| **Finestra & Layout** | Dimensione iniziale `1640x960`, `DockNestingEnabled`, persistenza `` `data/layout.bin` `` con **`kLayoutVersion = 6`** |
+| **Finestra & Layout** | Dimensione iniziale `1640x960`, `DockNestingEnabled`, persistenza `` `data/layout.bin` `` con **`kLayoutVersion = 7`** (con `AgentTimelineDock` in area inferiore tabbed con blotter, vedere [UI-03](./UI-03_agent_timeline_dock.md)) |
 
 ### 2.2 Disposizione dei Pannelli (`MainWindow`)
 

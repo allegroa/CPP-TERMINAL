@@ -3,13 +3,13 @@ document_id: ALG-06
 tipo: ALG
 titolo: MultiAgentScheduler, CapitalLedger, UniverseSelector, PromotionEvaluator e SentimentService (Core Qt-Free)
 descrizione: Specifica algoritmica dello scheduler multi-bot ARC-02 (FSM 9 stati, Slot Lease 2-fasi, Capital-Cap Gate, arbitraggio deterministico), modello capitale per bot con compounding, universo FX-20, promozione Demo->Live con efficiency_score, sentiment WinHTTP verso AA-LT e client AI-Link, 100% C++20 zero Python.
-versione: "1.0"
+versione: "1.1"
 stato_doc: APPROVED
-stato_implementazione: NOT_STARTED
-stato_qualifica: NOT_STARTED
+stato_implementazione: IMPLEMENTED
+stato_qualifica: SW_VERIFIED
 owner: Core Scheduler & Capital
 ultimo_aggiornamento: 2026-11-27
-supersedes: null
+supersedes: "ALG-06 v1.0"
 dipendenze:
   - ARC-01
   - ARC-02

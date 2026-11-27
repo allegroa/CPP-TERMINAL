@@ -1,6 +1,6 @@
 ---
 modulo: CPP-TERMINAL-BRIDGE-Specifiche-Index
-descrizione: Indice centrale, catalogo per categoria e matrice di tracciabilità delle specifiche CPP-TERMINAL Bridge MT5 (M0-M6) secondo standard GOV-01
+descrizione: Indice centrale, catalogo per categoria e matrice di tracciabilità delle specifiche CPP-TERMINAL Bridge MT5 (M0-M8 + ARC-02 S0-S7) secondo standard GOV-01
 ultimo_aggiornamento: 2026-11-27
 ---
 
@@ -29,7 +29,7 @@ Entry-point unico della documentazione tecnica di progetto per **CPP-TERMINAL (M
 | ID | Documento | Stato Doc | Impl. | Qualifica | Descrizione |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | `ARC-01` | [ARC-01_architettura_sistema_cpp_terminal.md](./01_architettura/ARC-01_architettura_sistema_cpp_terminal.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | Architettura generale, concorrenza a 5 domini, build MSVC/Qt6/ASan e alberatura sorgenti |
-| `ARC-02` | [ARC-02_multi_scheduled_agent.md](./01_architettura/ARC-02_multi_scheduled_agent.md) | `APPROVED` | `NOT_STARTED` | `NOT_STARTED` | Multi-Scheduled Agent su 20 valute, slot capitale 100k, catalogo >= 20 bot (`PLAN-02`), promozione Demo->Live, cluster `AA-LT` (Ollama), stack 100% C++20/MQL5 (zero Python) e timeline scorrevole |
+| `ARC-02` | [ARC-02_multi_scheduled_agent.md](./01_architettura/ARC-02_multi_scheduled_agent.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | Multi-Scheduled Agent su 20 valute, slot capitale 100k, catalogo >= 20 bot (`PLAN-02`), promozione Demo->Live, cluster `PC-109` (`qwen3.8:27b`), stack 100% C++20/MQL5 (zero Python) e timeline scorrevole |
 
 ---
 
@@ -51,10 +51,10 @@ Entry-point unico della documentazione tecnica di progetto per **CPP-TERMINAL (M
 | `ALG-03` | `ALG` | [ALG-03_execution_engine_reconciler_e_replicatore.md](./03_algoritmi_core/ALG-03_execution_engine_reconciler_e_replicatore.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
 | `ALG-04` | `ALG` | [ALG-04_strategy_sdk_replay_e_analytics.md](./03_algoritmi_core/ALG-04_strategy_sdk_replay_e_analytics.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
 | `ALG-05` | `ALG` | [ALG-05_persistenza_dual_db_ops_e_hardening.md](./03_algoritmi_core/ALG-05_persistenza_dual_db_ops_e_hardening.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
-| `ALG-06` | `ALG` | [ALG-06_multi_scheduled_agent_scheduler.md](./03_algoritmi_core/ALG-06_multi_scheduled_agent_scheduler.md) | `APPROVED` | `NOT_STARTED` | `NOT_STARTED` | `CTR-01` |
+| `ALG-06` | `ALG` | [ALG-06_multi_scheduled_agent_scheduler.md](./03_algoritmi_core/ALG-06_multi_scheduled_agent_scheduler.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
 | `UI-01` | `UI` | [UI-01_shell_jarvis_chart_opengl_e_blotter.md](./04_interfaccia_utente/UI-01_shell_jarvis_chart_opengl_e_blotter.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
 | `UI-02` | `UI` | [UI-02_control_hub_strategy_e_ops_m6.md](./04_interfaccia_utente/UI-02_control_hub_strategy_e_ops_m6.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
-| `UI-03` | `UI` | [UI-03_agent_timeline_dock.md](./04_interfaccia_utente/UI-03_agent_timeline_dock.md) | `APPROVED` | `NOT_STARTED` | `NOT_STARTED` | `CTR-01` |
+| `UI-03` | `UI` | [UI-03_agent_timeline_dock.md](./04_interfaccia_utente/UI-03_agent_timeline_dock.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | `CTR-01` |
 
 ---
 
@@ -65,10 +65,10 @@ Entry-point unico della documentazione tecnica di progetto per **CPP-TERMINAL (M
 | `CTR-01` | `CTR` | [CTR-01_contratto_core_ui.md](./05_contratti/CTR-01_contratto_core_ui.md) | `APPROVED` | `N/A` | `N/A` | Contratto condiviso N:M sui 5 assi (`CMD`, `PRM`, `OUT`, `STA`, `ERR`) |
 | `PROC-01` | `PROC` | [PROC-01_build_setup_mt5_e_procedure_emergenza.md](./06_procedure_operative/PROC-01_build_setup_mt5_e_procedure_emergenza.md) | `APPROVED` | `N/A` | `SW_VERIFIED` | Compilazione sequenziale 3 preset MSVC, setup MT5 Dual-Chart e emergenza |
 | `PROC-02` | `PROC` | [PROC-02_ottimizzazione_autonoma.md](./06_procedure_operative/PROC-02_ottimizzazione_autonoma.md) | `APPROVED` | `IMPLEMENTED` | `SW_VERIFIED` | Pipeline ottimizzazione genetica C++20, decodifica `.hcc`, OOS e stress test |
-| `VER-01` | `VER` | [VER-01_collaudo_integrale_m0_m6_e_benchmark.md](./07_verifica_qualifica/VER-01_collaudo_integrale_m0_m6_e_benchmark.md) | `APPROVED` | `N/A` | `SW_VERIFIED` | Collaudo `44/44` test Debug/Release/ASan, hash bit-identico e benchmark |
+| `VER-01` | `VER` | [VER-01_collaudo_integrale_m0_m6_e_benchmark.md](./07_verifica_qualifica/VER-01_collaudo_integrale_m0_m6_e_benchmark.md) | `APPROVED` | `N/A` | `SW_VERIFIED` | Collaudo `97/97` test (`M0-M8 + S1-S7`) Release x64, baseline Debug/ASan, hash bit-identico e benchmark |
 | `PLAN-01` | `PLAN` | [PLAN-01_stato_milestone_m0_m6_e_roadmap_fase2.md](./08_piani_e_manuali/PLAN-01_stato_milestone_m0_m6_e_roadmap_fase2.md) | `APPROVED` | `N/A` | `N/A` | Avanzamento M0–M6, piano promozione Demo -> Live e roadmap Fase 2+ |
 | `PLAN-02` | `PLAN` | [PLAN-02_catalogo_20_bot_e_piano_sviluppo.md](./08_piani_e_manuali/PLAN-02_catalogo_20_bot_e_piano_sviluppo.md) | `DRAFT` | `N/A` | `N/A` | Catalogo 20 nuovi archetipi bot `IStrategy` (MQL5 Docs, Market non-martingale, Git) e rollout Wave 1–4 post-`ARC-02` |
-| `PLAN-03` | `PLAN` | [PLAN-03_piano_sviluppo_scheduler_arc02.md](./08_piani_e_manuali/PLAN-03_piano_sviluppo_scheduler_arc02.md) | `DRAFT` | `N/A` | `N/A` | Piano atomico a 8 milestone (`S0..S7`) per lo scheduler `ARC-02` (100% C++20/MQL5, zero Python) |
+| `PLAN-03` | `PLAN` | [PLAN-03_piano_sviluppo_scheduler_arc02.md](./08_piani_e_manuali/PLAN-03_piano_sviluppo_scheduler_arc02.md) | `APPROVED` | `N/A` | `N/A` | Piano atomico a 8 milestone (`S0..S7`) completato per lo scheduler `ARC-02` (100% C++20/MQL5, zero Python) |
 | `MAN-01` | `MAN` | [MAN-01_manuale_operativo_terminale.md](./08_piani_e_manuali/MAN-01_manuale_operativo_terminale.md) | `APPROVED` | `N/A` | `N/A` | Manuale operativo quotidiano GUI OpenGL e daemon CLI `app_headless.exe` |
 | `MAN-02` | `MAN` | [MAN-02_valore_aggiunto_vs_mt5_e_capacita_future.md](./08_piani_e_manuali/MAN-02_valore_aggiunto_vs_mt5_e_capacita_future.md) | `APPROVED` | `N/A` | `N/A` | Confronto tecnico MetaTrader 5 vs `CPP-TERMINAL` e analisi estensioni sbloccate |
 
@@ -84,7 +84,7 @@ Entry-point unico della documentazione tecnica di progetto per **CPP-TERMINAL (M
 | **Execution 2-Fasi, Reconciler & Replicatore** | `ALG-03` | `CTR-01` (`CMD-08..11`, `OUT-04`, `ERR-04..05`) | `UI-01` | `VER-01` | `order_manager.cpp`, `reconciler.cpp`, `multi_account_replicator.cpp`, `blotter_ticket_widget.cpp` |
 | **Strategy SDK, Bot Launcher, Replay L2 e HTML+SVG** | `ALG-04` | `CTR-01` (`CMD-12..15/19..24`, `PRM-05..07/13..14`, `OUT-07`) | `UI-02` | `VER-01` | `strategy_host.cpp`, `strategy_factory.cpp`, `params_loader.cpp`, `ema_atr_breakout.cpp`, `night_owl_mr.cpp`, `micro_scalper.cpp`, `replay_adapter.cpp`, `performance_report.cpp`, `strategy_dock_widget.cpp`, `launch_bot_dialog.cpp` |
 | **Dual-DB WAL, Snapshot & Hardening M6** | `ALG-05` | `CTR-01` (`CMD-16/18`, `OUT-01/05/08..10`, `ERR-07..08`) | `UI-01`, `UI-02` | `VER-01`, `PROC-01` | `intent_journal.cpp`, `persistence_writer.cpp`, `snapshot_publisher.cpp`, `alert_service.cpp`, `standby_lease.cpp`, `mt5_supervisor.cpp`, `crash_handler.cpp` |
-| **Multi-Agent Scheduler, Capitale & Timeline** | `ARC-02`, `ALG-06` | `CTR-01` (`CMD-26..33`, `PRM-15..23`, `OUT-11..13`, `STA-07..09`, `ERR-09..16`) | `UI-03`, `UI-02` | `PLAN-03` (`test_s1..s7`) | `scheduler_types.hpp`, `capital_ledger.cpp`, `universe_selector.cpp`, `multi_agent_scheduler.cpp`, `promotion_evaluator.cpp`, `sentiment_service.cpp`, `ai_link_client.cpp`, `agent_timeline_widget.cpp`, `agent_timeline_dock.cpp` |
+| **Multi-Agent Scheduler, Capitale & Timeline** | `ARC-02`, `ALG-06` | `CTR-01` (`CMD-26..33`, `PRM-15..23`, `OUT-11..13`, `STA-07..09`, `ERR-09..16`) | `UI-03`, `UI-02` | `VER-01`, `PLAN-03` (`test_s1..s7`) | `scheduler_types.hpp`, `capital_ledger.cpp`, `universe_selector.cpp`, `multi_agent_scheduler.cpp`, `promotion_evaluator.cpp`, `sentiment_service.cpp`, `ai_link_client.cpp`, `agent_timeline_widget.cpp`, `agent_timeline_dock.cpp` |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 modulo: CPP-TERMINAL-BRIDGE-Glossario
-descrizione: Mappatura univoca tra termini di dominio CPP-TERMINAL M0-M6, identificatori GOV-01 e simboli/file sorgente C++20 e MQL5
+descrizione: Mappatura univoca tra termini di dominio CPP-TERMINAL M0-M8 + ARC-02 (S0-S7), identificatori GOV-01 e simboli/file sorgente C++20 e MQL5
 ultimo_aggiornamento: 2026-11-27
 ---
 
@@ -35,7 +35,7 @@ Mappatura bidirezionale obbligatoria per mantenere coerenza terminologica tra re
 | **PerformanceReport** | `ALG-04` | `analytics::compute_performance_metrics`, `write_html_report` | Metriche `Sharpe`, `Sortino`, `SQN`, `Expectancy`, `MFE/MAE` ed export HTML5+SVG scuro |
 | **Dual-DB WAL** | `ALG-05` | `IntentJournal` (`journal.db FULL`), `PersistenceWriter` (`telemetry.db NORMAL`) | Persistenza sincrona intenti (`+1000` COID jump) separata da scrittura batch asincrona + Online Backup API |
 | **TripleBuffer UiSnapshot** | `ALG-05`, `CTR-01` | `TripleBuffer<UiSnapshot>`, `SnapshotPublisher` | Trasferimento lock-free SPSC a `25 Hz` dal Core alla GUI Qt 6.8.3 |
-| **Control Hub J.A.R.V.I.S.** | `UI-01`, `UI-02` | `MainWindow`, `FinancialChartWidget`, `StrategyDockWidget`, `OpsHardeningWidget` | Workspace Qt OpenGL (`kLayoutVersion = 6`, `1640x960`) con dock destro unificato a 3 schede |
+| **Control Hub J.A.R.V.I.S.** | `UI-01`, `UI-02` | `MainWindow`, `FinancialChartWidget`, `StrategyDockWidget`, `OpsHardeningWidget` | Workspace Qt OpenGL (`kLayoutVersion = 7`, `1640x960`) con dock destro unificato a 3 schede e `AgentTimelineDock` |
 | **AlertService WinHTTP** | `ALG-05` | `ops::AlertService`, `WinHttpTransport` (`alert_service.cpp`) | Invio HTTPS nativo Windows con outbox SQLite, deduplica e backoff esponenziale |
 | **StandbyLease & Mt5Supervisor** | `ALG-05` | `ops::StandbyLease`, `ops::Mt5Supervisor` | Fencing epoch anti split-brain su SQLite e watchdog processi MT5 portable con DPAPI |
 | **MultiAgentScheduler** | `ARC-02`, `ALG-06` | `scheduler::MultiAgentScheduler` (`multi_agent_scheduler.cpp`) | FSM 9 stati per bot, Capital-Cap Gate, arbitraggio deterministico, sospensione e recovery |
@@ -43,13 +43,13 @@ Mappatura bidirezionale obbligatoria per mantenere coerenza terminologica tra re
 | **CapitalLedger (`C_i`)** | `ALG-06` | `scheduler::CapitalLedger`, `journal.db.agent_capital` | Capitale virtuale per bot con compounding `[C_min, C_max]` e cap valuta/direzione G8 |
 | **UniverseSelector (FX-20)** | `ALG-06` | `scheduler::UniverseSelector` | Ammissibilità coppie FX-G8 per bot (criteri `U1..U4`) |
 | **PromotionEvaluator & efficiency_score** | `ALG-06`, `UI-03` | `scheduler::PromotionEvaluator`, `AgentEfficiency` | Promotion Gate Demo -> Live, Auto-Demotion e rank di efficienza per l'ordinamento UI |
-| **SentimentService & AI-Link** | `ALG-06` | `ai::SentimentService`, `ai::AiLinkClient` | Client `WinHTTP` verso Ollama su `AA-LT` (`qwen2.5:7b`) e canale LAN `WORKER` HMAC/DPAPI, zero Python |
+| **SentimentService & AI-Link** | `ALG-06` | `ai::SentimentService`, `ai::AiLinkClient` | Client `WinHTTP` verso Ollama su `PC-109` (`qwen3.8:27b`, fallback `qwen2.5:7b` su `AA-LT`) e canale LAN `WORKER` HMAC/DPAPI, zero Python |
 | **AgentTimelineDock** | `UI-03` | `ui::AgentTimelineDock`, `ui::AgentTimelineWidget` | Timeline OpenGL multi-bot ordinata per efficienza decrescente |
 
 ---
 
 ## 2. Convenzioni di Naming del Codice
 
-* **Moduli Core (`ALG` / `INT`)**: namespace gerarchici `cpp_terminal::{core, protocol, market, risk, execution, strategy, analytics, ops, storage, bridge}`; divieto assoluto di `#include <Q...>`.
+* **Moduli Core (`ALG` / `INT`)**: namespace gerarchici `cpp_terminal::{core, protocol, market, risk, execution, strategy, analytics, ops, storage, bridge, scheduler, ai}` (`bot26::*`); divieto assoluto di `#include <Q...>`.
 * **Moduli UI (`UI`)**: namespace `cpp_terminal::ui`, eredità da `QWidget` / `QMainWindow` / `QOpenGLWidget` / `QAbstractTableModel`; callback asincrone dal Core marshallate con `QMetaObject::invokeMethod(..., Qt::QueuedConnection)`.
 * **Identificatori Contratto (`CTR-01-*`)**: ogni comando UI invocato (`CMD`), parametro (`PRM`), dato letto da `UiSnapshot` (`OUT`), stato globale (`STA`) ed errore notificato (`ERR`) rispecchia la nomenclatura definita in [CTR-01](./05_contratti/CTR-01_contratto_core_ui.md).

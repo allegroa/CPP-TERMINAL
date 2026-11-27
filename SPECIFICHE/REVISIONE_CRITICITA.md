@@ -1,7 +1,7 @@
 ---
 modulo: CPP-TERMINAL-BRIDGE-RevisioneCriticita
 descrizione: Registro cronologico e strutturato delle criticità rilevate e risolte durante M0-M6 e degli aspetti operativi residui pre-Live
-ultimo_aggiornamento: 2026-11-24
+ultimo_aggiornamento: 2026-11-27
 ---
 
 # Registro delle Criticità e Decisioni Trasversali
@@ -58,5 +58,5 @@ Questo registro documenta le anomalie emerse durante l'implementazione live M0�
 ### `CRIT-006` — Qualifica End-to-End Live su Conto Demo Pre-Produzione Reale
 
 * **Priorità**: `Alta` · **Stato**: `Aperta`
-* **Problema**: tutti i test automatizzati (`44/44`) includono bridge TCP locale simulato Dual-EA, mentre il rilascio in produzione reale richiede una sessione continua con il terminale `TickmillEU-Demo` connesso e test reale dell'endpoint HTTPS `AlertService`.
+* **Problema**: tutti i test automatizzati (`97/97` su `M0–M8` + `S1–S7`) includono bridge TCP locale simulato Dual-EA, mentre il rilascio in produzione reale richiede una sessione continua con il terminale `TickmillEU-Demo` connesso e test reale dell'endpoint HTTPS `AlertService`.
 * **Piano di Chiusura**: tracciato nella checklist operativa di [VER-01](./07_verifica_qualifica/VER-01_collaudo_integrale_m0_m6_e_benchmark.md) e [PLAN-01](./08_piani_e_manuali/PLAN-01_stato_milestone_m0_m6_e_roadmap_fase2.md); nel frattempo `allow_live_trading: false` garantisce protezione totale sui fondi Live.

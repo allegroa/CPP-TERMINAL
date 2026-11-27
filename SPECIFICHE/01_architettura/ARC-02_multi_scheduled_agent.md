@@ -3,13 +3,13 @@ document_id: ARC-02
 tipo: ARC
 titolo: Multi-Scheduled Agent Orchestrator, Modello Capitale per Bot, Promozione Demo-Live e Timeline Operativa
 descrizione: Specifica architetturale dello scheduler multi-bot a slot di capitale (1000 EUR per bot con compounding, tetto aggregato allocato 100000 EUR) su 20 valute, portafoglio iniziale >= 20 archetipi bot post-motore (PLAN-02), pipeline di promozione Demo->Live con selezione manuale, integrazione Ollama su PC 109 (192.168.1.109, qwen3.8:27b), stack 100% C++20/MQL5 (zero Python) e grafico temporale scorrevole multi-linea in CPP-TERMINAL.
-versione: "1.7"
+versione: "1.8"
 stato_doc: APPROVED
-stato_implementazione: NOT_STARTED
-stato_qualifica: NOT_STARTED
+stato_implementazione: IMPLEMENTED
+stato_qualifica: SW_VERIFIED
 owner: Architettura Software
 ultimo_aggiornamento: 2026-11-27
-supersedes: "ARC-02 v1.6"
+supersedes: "ARC-02 v1.7"
 dipendenze:
   - ARC-01
   - INT-01
@@ -23,12 +23,33 @@ dipendenze:
   - UI-02
   - CTR-01
 relazioni_core_ui: []
-src_reference: []
+src_reference:
+  - src/scheduler/scheduler_types.hpp
+  - src/scheduler/capital_ledger.hpp
+  - src/scheduler/capital_ledger.cpp
+  - src/scheduler/universe_selector.hpp
+  - src/scheduler/universe_selector.cpp
+  - src/scheduler/multi_agent_scheduler.hpp
+  - src/scheduler/multi_agent_scheduler.cpp
+  - src/scheduler/promotion_evaluator.hpp
+  - src/scheduler/promotion_evaluator.cpp
+  - src/ai/sentiment_service.hpp
+  - src/ai/sentiment_service.cpp
+  - src/ai/ai_link_client.hpp
+  - src/ai/ai_link_client.cpp
+  - src/core/ui_snapshot.hpp
+  - src/ui/agent_timeline_widget.hpp
+  - src/ui/agent_timeline_widget.cpp
+  - src/ui/agent_timeline_dock.hpp
+  - src/ui/agent_timeline_dock.cpp
+  - src/ui/main_window.cpp
+  - mql5/Protocol.mqh
+  - mql5/BridgeGatewayEA.mq5
 ---
 
 # Multi-Scheduled Agent Orchestrator, Modello Capitale per Bot, Promozione Demo-Live e Timeline Operativa (`ARC-02`)
 
-## 0. Registro Decisioni (v1.7)
+## 0. Registro Decisioni (v1.8)
 
 | # | Parametro | Decisione | Stato |
 | :-: | :--- | :--- | :--- |
@@ -41,7 +62,7 @@ src_reference: []
 | D7 | Pavimento / tetto capitale per bot | `C_min = 500 EUR`, `C_max = 3000 EUR` | CONFERMATA |
 | D8 | Range `strategy_id` agent | Esteso a `101..399` (299 ID, contenuto nel limite `1..1023` di `magic32`) | CONFERMATA |
 | D9 | Selezione bot per Live | **Selezione manuale da operatore**: i bot in `PROMOTION_READY` vengono scelti e attivati manualmente sui 3 slot Live | CONFERMATA |
-| D10 | Modello Sentiment su `AA-LT` | **Ollama** locale su `AA-LT` (porta `11434`, es. modello `qwen2.5:7b` / `qwen2.5-coder:14b`) interrogato via REST/JSON | CONFERMATA |
+| D10 | Modello Sentiment su `PC-109` / `AA-LT` | **Ollama** su `PC-109` (`192.168.1.109:11434`, modello primario `qwen3.8:27b`; alternativa `qwen2.5:7b` / `qwen2.5-coder:14b` su `AA-LT`) interrogato via REST/JSON | CONFERMATA |
 | D11 | Rete e Identità Nodi | **MASTER**: hostname locale, **AI Worker**: `PC-109` (`192.168.1.109`, porta `11434` Ollama, modello `qwen3.8:27b`) | CONFERMATA |
 | D12 | Catalogo bot post-motore | Sviluppo di **almeno 20 nuovi archetipi bot** (`IStrategy` C++20, non-martingale, hard SL) da MQL5 Docs/CodeBase, MQL5 Market e fonti Git, tracciati in [PLAN-02](../08_piani_e_manuali/PLAN-02_catalogo_20_bot_e_piano_sviluppo.md) | CONFERMATA |
 | D13 | Regola Zero Python | **Divieto assoluto di Python** nell'intero stack di trading, scheduler, `SentimentService`, `AI-Link`, inferenza ML e ottimizzazione: solo **C++20** (+ MQL5 lato `BridgeGatewayEA`) | CONFERMATA |

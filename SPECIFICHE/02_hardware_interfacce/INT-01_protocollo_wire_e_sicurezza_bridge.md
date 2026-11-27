@@ -3,13 +3,13 @@ document_id: INT-01
 tipo: INT
 titolo: Protocollo Wire v1/v2, Sicurezza HMAC-DPAPI e ClockSync
 descrizione: Framing binario 16 byte, handshake HMAC-SHA256 con Windows DPAPI, catalogo messaggi JSON v1, codec Binary v2 LE e sincronizzazione NTP ClockSync
-versione: "2.2"
+versione: "2.3"
 stato_doc: APPROVED
 stato_implementazione: IMPLEMENTED
 stato_qualifica: SW_VERIFIED
 owner: Protocollo e Sicurezza
-ultimo_aggiornamento: 2026-11-24
-supersedes: null
+ultimo_aggiornamento: 2026-11-27
+supersedes: "INT-01 v2.2"
 dipendenze:
   - ARC-01
 relazioni_core_ui: []
@@ -26,6 +26,8 @@ src_reference:
   - src/core/secret_store.cpp
   - src/core/clock_sync.hpp
   - src/core/clock_sync.cpp
+  - src/ai/ai_link_client.hpp
+  - src/ai/ai_link_client.cpp
 ---
 
 # Protocollo Wire, Sicurezza HMAC/DPAPI e ClockSync (`INT-01`)
@@ -50,9 +52,9 @@ Ogni messaggio è incapsulato in un header fisso `FrameHeader` (`static_assert(s
 | :--- | :--- | :--- | :--- |
 | `0..1` | `magic` | `uint16_t` | Costante `0x5443` (`"TC"`). Su desincronizzazione `InvalidMagic`, `FrameStreamParser` scansiona byte-by-byte il prossimo `0x5443` e scarta il prefisso corrotto. |
 | `2` | `version` | `uint8_t` | Versione protocollo (`kProtocolVersion = 1`). |
-| `3` | `msg_type` | `uint8_t` | Codice enumerato `MsgType` (`1..26`). |
+| `3` | `msg_type` | `uint8_t` | Codice enumerato `MsgType` (`1..30`). |
 | `4..5` | `flags` | `uint16_t` | Bitmask: `bit0` `kFlagBinary` (`0x0001`), `bit1` `kFlagChunkCont` (`0x0002`), `bit2` `kFlagChunkLast` (`0x0004`), `bit3` `kFlagPriority` (`0x0008`). |
-| `6` | `channel` | `uint8_t` | `0 = Ctrl`, `1 = Data`, `2 = Exec`. |
+| `6` | `channel` | `uint8_t` | `0 = Ctrl`, `1 = Data`, `2 = Exec`, `3 = Worker` (`AI-Link`). |
 | `7` | `epoch_lo` | `uint8_t` | Byte basso dell'`epoch` di fencing anti split-brain. |
 | `8..11` | `seq_or_req_id` | `uint32_t` | `stream_seq` per flussi `DATA`/`TRADE_EVENT`; `req_id` per comandi/risposte sincrone-asincrone. |
 | `12..15` | `payload_len` | `uint32_t` | Lunghezza payload in byte (default max `64 KiB`, elevabile solo previa negoziazione `HELLO`). |
@@ -80,7 +82,7 @@ Ogni messaggio è incapsulato in un header fisso `FrameHeader` (`static_assert(s
 
 ---
 
-## 4. Catalogo Messaggi (`MsgType 1..26`)
+## 4. Catalogo Messaggi (`MsgType 1..30`)
 
 | Codice | Nome (`MsgType`) | Direzione | Semantica & Campi Principali |
 | :---: | :--- | :---: | :--- |
@@ -100,6 +102,7 @@ Ogni messaggio è incapsulato in un header fisso `FrameHeader` (`static_assert(s
 | `21..24` | `PlaceOrder` / `ModifyPosition` / `ClosePosition` / `CancelOrder` | `C++ → EA` | Comandi operativi isolati su `magic32 0x40000000`, `epoch`, `sl` obbligatorio, `comment = CT<base36(coid)>`, `ttl_ms` |
 | `25` | `CmdAck` | `EA → C++` | Fase 1 ricezione (`req_id`, `client_order_id`, `recv_time_msc`) emesso **prima** di `OrderSendAsync` |
 | `26` | `CmdReply` | `EA → C++` | Fase 2 esito (`req_id`, `ok`, `dedup_hit`, `retcode`, `order_ticket`, `deal_ticket`, `position_id`, `request_id`, `err_msg`, `data{}`) |
+| `27..30` | `SentimentQuery` / `InferRequest` / `JobSubmit` / `JobResult` | Bidirezionale (`Channel::Worker`) | Traffico `AI-Link` su LAN privata (`AiLinkClient`); divieto strutturale di tradurre messaggi `WORKER` in `PlaceOrder`/`ModifyPosition`/`ClosePosition`/`CancelOrder` (`ForbiddenOrderRejected`) |
 
 ---
 

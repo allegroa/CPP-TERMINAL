@@ -3,13 +3,13 @@ document_id: INT-02
 tipo: INT
 titolo: Gateway MQL5 Dual-Chart e Gestione Sessioni TCP
 descrizione: Specifiche dell'EA passivo BridgeGatewayEA.mq5 su doppio chart (DATA e EXEC), I/O socket non bloccante, ring dedup binario e session registry lato C++
-versione: "2.2"
+versione: "2.3"
 stato_doc: APPROVED
 stato_implementazione: IMPLEMENTED
 stato_qualifica: SW_VERIFIED
 owner: Bridge MQL5 e Networking
 ultimo_aggiornamento: 2026-11-27
-supersedes: null
+supersedes: "INT-02 v2.2"
 dipendenze:
   - ARC-01
   - INT-01
@@ -61,6 +61,12 @@ In MetaTrader 5 ogni grafico esegue un singolo thread MQL5: l'uso di due socket 
 * **Guardia Handshake e Failsafe**:
   * Timeout `!g_authenticated` fissato a **`5000 ms`**.
   * `ExecuteFailsafeCloseOwn()` non può mai scattare mentre `!g_authenticated` o durante riconnessione transitoria: è armato esclusivamente dopo autenticazione valida (`g_failsafe_fired = false` in `HandleHelloAck`) e solo al superamento continuo di `g_failsafe_ms` di assenza connessione.
+
+### 2.3 Scalabilità FX-20, Streaming Binary v2 LE e Verifica Hedging (`S5`)
+
+* **Universo 20 coppie FX-G8**: `BridgeGatewayEA.mq5` (`InpSymbolsCsv`) e `Mt5TcpServer::evaluate_policy()` / `resolve_account_symbols()` sottoscrivono di default le 20 coppie FX-G8 canoniche di `UniverseSelector::kFxG8Pairs`.
+* **Streaming Binary v2 LE (`InpBinaryTicks = true`)**: `StreamMultiSymbolTicks()` e `CT_BuildBinaryTickPacket()` (`Protocol.mqh`) inviano frame da **`66 byte`** (`16 B` header con `CT_FLAG_BINARY | CT_FLAG_PRIORITY` + `50 B` payload `TickV2` little-endian); lato C++, `Mt5Session::handle_message()` bypassa integralmente `nlohmann::json::parse` su `MsgType::Tick` con `kFlagBinary` e risolve `sym_id -> symbol` via `subscribe_symbols_`.
+* **Spazio ID `101..399` & Verifica Hedging `POOL_DEMO`**: gli helper `CT_ExtractStrategyId` / `CT_IsManagedStrategyId` isolano i bot gestiti (`101..399` entro `0x40000000`); `evaluate_policy` e `runtime_m2_wiring` verificano esplicitamente `margin_mode == Hedging` bloccando l'ammissione in `POOL_DEMO` (`ERR-16`) sui conti in Netting.
 
 ---
 

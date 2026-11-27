@@ -3,13 +3,13 @@ document_id: CTR-01
 tipo: CTR
 titolo: Contratto di Interfaccia Core-UI N:M su 5 Assi (CPP-TERMINAL)
 descrizione: Fonte unica di verità sui 5 assi (CMD, PRM, OUT, STA, ERR) tra moduli Core Qt-free (ALG-01..06) e interfacce desktop Qt 6.8.3 (UI-01..03)
-versione: "2.4"
+versione: "2.5"
 stato_doc: APPROVED
 stato_implementazione: N/A
 stato_qualifica: N/A
 owner: Architettura Software
 ultimo_aggiornamento: 2026-11-27
-supersedes: null
+supersedes: "CTR-01 v2.4"
 dipendenze:
   - ARC-01
   - ARC-02
@@ -130,7 +130,7 @@ Questo documento formalizza in modalità estesa (`N:M`) la comunicazione bidirez
 | `CTR-01-PRM-19` | `auto_demotion_thresholds` | `struct` | vario | `max_consecutive_sl {live, demo}`, `max_bot_dd_pct {live, demo}`, `rolling_pf_min`, `rolling_window` | `{3, 5}`, `{2.5, 6.0}`, `0.85`, `20` | `ALG-06` | Immediata |
 | `CTR-01-PRM-20` | `timeline_window_and_filters` | `struct` | — | `window 15m\|1h\|4h\|12h\|24h\|7d`, `live_follow`, `filter ALL\|LIVE\|DEMO\|ACTIVE`, `sort_mode EFFICIENCY_DESC\|PNL_DESC\|SYMBOL\|STATE\|ID`, `group NONE\|SYMBOL\|STATE` | `4h`, `true`, `ALL`, `EFFICIENCY_DESC`, `NONE` | Solo vista (`UI-03`) | Runtime UI |
 | `CTR-01-PRM-21` | `cluster_nodes` | `array` | `ms` | `{ node_id, host IPv4 LAN privata, port, role }`, `heartbeat_ms`, `degraded_after`, `offline_after` | `PC-109 192.168.1.109:11434`, `1000`, `3`, `10` | Rifiuta `0.0.0.0` e IP pubblici | Riavvio client `AI-Link` |
-| `CTR-01-PRM-22` | `sentiment_weights` | `struct` | — | `enabled`, `w_sent [0..1]`, `ttl_ms [60000..3600000]`, `model`, `r20_blackout` | `true`, `0.15`, `900000`, `qwen2.5:7b`, `false` | `ALG-06` | Ciclo successivo |
+| `CTR-01-PRM-22` | `sentiment_weights` | `struct` | — | `enabled`, `w_sent [0..1]`, `ttl_ms [60000..3600000]`, `model`, `r20_blackout` | `true`, `0.15`, `900000`, `qwen3.8:27b`, `false` | `ALG-06` | Ciclo successivo |
 | `CTR-01-PRM-23` | `ccy_dir_cap_pct` & `max_bots_per_symbol` | `double` / `int` | `%` / bot | `[1..100]` / `0 = unlimited` | `15.0` / `0` | `ALG-06` | Ciclo successivo |
 
 ---
