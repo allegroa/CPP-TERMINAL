@@ -3,6 +3,7 @@
 #include "scheduler/scheduler_types.hpp"
 #include "scheduler/capital_ledger.hpp"
 #include "scheduler/universe_selector.hpp"
+#include "scheduler/promotion_evaluator.hpp"
 #include "core/config.hpp"
 #include "protocol/messages.hpp"
 
@@ -44,15 +45,21 @@ class MultiAgentScheduler {
 public:
     MultiAgentScheduler(
         const bot26::core::SchedulerConfig& sched_cfg,
-        const bot26::core::CapitalModelConfig& cap_cfg);
+        const bot26::core::CapitalModelConfig& cap_cfg,
+        const bot26::core::PromotionGateConfig& gate_cfg = bot26::core::PromotionGateConfig{},
+        const bot26::core::AutoDemotionConfig& demotion_cfg = bot26::core::AutoDemotionConfig{});
 
     // -------------------------------------------------------------------------
     // Configurazione e Stato Globale
     // -------------------------------------------------------------------------
     [[nodiscard]] const bot26::core::SchedulerConfig& scheduler_config() const noexcept { return sched_cfg_; }
     [[nodiscard]] const bot26::core::CapitalModelConfig& capital_config() const noexcept { return cap_cfg_; }
+    [[nodiscard]] const bot26::core::PromotionGateConfig& promotion_gate_config() const noexcept { return gate_cfg_; }
+    [[nodiscard]] const bot26::core::AutoDemotionConfig& auto_demotion_config() const noexcept { return demotion_cfg_; }
     [[nodiscard]] const CapitalLedger& ledger() const noexcept { return ledger_; }
     [[nodiscard]] CapitalLedger& ledger() noexcept { return ledger_; }
+    [[nodiscard]] const PromotionEvaluator& evaluator() const noexcept { return evaluator_; }
+    [[nodiscard]] PromotionEvaluator& evaluator() noexcept { return evaluator_; }
 
     [[nodiscard]] SuspensionPolicy get_suspension_policy() const noexcept { return policy_; }
     void set_suspension_policy(SuspensionPolicy p) noexcept { policy_ = p; }
@@ -82,6 +89,23 @@ public:
     void resume_bot(std::int32_t strategy_id) noexcept;
     void quarantine_bot(std::int32_t strategy_id, QuarantineReason reason) noexcept;
     void reset_bot_capital(std::int32_t strategy_id) noexcept;
+
+    // -------------------------------------------------------------------------
+    // Gestione Promozione e Demozione (CMD-27 / CMD-28)
+    // -------------------------------------------------------------------------
+    bool promote_agent(
+        std::int32_t strategy_id,
+        bool live_lock_unlocked,
+        std::string& err_out);
+
+    bool demote_agent(
+        std::int32_t strategy_id,
+        QuarantineReason reason,
+        std::string& err_out);
+
+    void record_critical_error(std::int32_t strategy_id) noexcept;
+    void set_replay_drift(std::int32_t strategy_id, double drift_pct) noexcept;
+    void recalculate_metrics(std::int32_t strategy_id) noexcept;
 
     // -------------------------------------------------------------------------
     // Fase 1: Sottomissione e Ammissione Intent (Capital-Cap Gate & Arbitraggio)
@@ -178,6 +202,9 @@ private:
 
     bot26::core::SchedulerConfig     sched_cfg_;
     bot26::core::CapitalModelConfig  cap_cfg_;
+    bot26::core::PromotionGateConfig gate_cfg_;
+    bot26::core::AutoDemotionConfig  demotion_cfg_;
+    PromotionEvaluator               evaluator_;
     CapitalLedger                    ledger_;
     SuspensionPolicy                 policy_{SuspensionPolicy::StrictGlobalSuspend};
     bool                             recovering_{false};

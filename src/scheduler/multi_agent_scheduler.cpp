@@ -24,9 +24,14 @@ inline void fnv1a_update_bytes(std::uint64_t& hash, const void* data, std::size_
 
 MultiAgentScheduler::MultiAgentScheduler(
     const bot26::core::SchedulerConfig& sched_cfg,
-    const bot26::core::CapitalModelConfig& cap_cfg)
+    const bot26::core::CapitalModelConfig& cap_cfg,
+    const bot26::core::PromotionGateConfig& gate_cfg,
+    const bot26::core::AutoDemotionConfig& demotion_cfg)
     : sched_cfg_(sched_cfg),
       cap_cfg_(cap_cfg),
+      gate_cfg_(gate_cfg),
+      demotion_cfg_(demotion_cfg),
+      evaluator_(gate_cfg, demotion_cfg, cap_cfg),
       ledger_(cap_cfg, sched_cfg),
       policy_(sched_cfg.default_policy) {
     for (std::size_t i = 0; i < kMaxAgents; ++i) {
@@ -163,7 +168,15 @@ void MultiAgentScheduler::quarantine_bot(std::int32_t strategy_id, QuarantineRea
     states_[idx] = AgentScheduleState::Quarantined;
     quarantine_reasons_[idx] = reason;
     leases_[idx].state = AgentScheduleState::Quarantined;
+    maturities_[idx] = (pools_[idx] == PoolId::Live) ? AgentMaturityState::Retired : AgentMaturityState::Quarantined;
     buckets_[idx] = 2; // QUARANTINED
+
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+    evaluator_.recalculate_all_ranks();
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
 }
 
 void MultiAgentScheduler::reset_bot_capital(std::int32_t strategy_id) noexcept {
@@ -173,13 +186,120 @@ void MultiAgentScheduler::reset_bot_capital(std::int32_t strategy_id) noexcept {
     std::lock_guard<std::mutex> lock(mutex_);
     const std::size_t idx = agent_index(strategy_id);
     ledger_.reset_capital(pools_[idx], strategy_id);
+    evaluator_.reset_bot(strategy_id);
     if (states_[idx] == AgentScheduleState::Quarantined &&
         quarantine_reasons_[idx] == QuarantineReason::CapitalFloor) {
         states_[idx] = AgentScheduleState::ArmedWaiting;
         quarantine_reasons_[idx] = QuarantineReason::None;
+        maturities_[idx] = AgentMaturityState::DemoProbation;
         leases_[idx].state = AgentScheduleState::ArmedWaiting;
         buckets_[idx] = 1; // NO_DATA
     }
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+    evaluator_.recalculate_all_ranks();
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
+}
+
+bool MultiAgentScheduler::promote_agent(
+    std::int32_t strategy_id,
+    bool live_lock_unlocked,
+    std::string& err_out) {
+    if (strategy_id < kMinStrategyId || strategy_id > kMaxStrategyId) {
+        err_out = "strategy_id fuori intervallo 101..399";
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    const std::size_t idx = agent_index(strategy_id);
+
+    AgentMaturityState new_mat = maturities_[idx];
+    if (!evaluator_.promote_to_live(strategy_id, live_lock_unlocked, new_mat, err_out)) {
+        return false;
+    }
+
+    maturities_[idx] = new_mat;
+    pools_[idx] = PoolId::Live;
+    // D15: nessun riporto capitale C_i accumulato in Demo al conto Live
+    ledger_.reset_capital(PoolId::Live, strategy_id);
+    const double live_Ci = ledger_.get_capital(PoolId::Live, strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, live_Ci, maturities_[idx]);
+    evaluator_.recalculate_all_ranks();
+
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
+    buckets_[idx] = m.bucket;
+
+    return true;
+}
+
+bool MultiAgentScheduler::demote_agent(
+    std::int32_t strategy_id,
+    QuarantineReason reason,
+    std::string& err_out) {
+    if (strategy_id < kMinStrategyId || strategy_id > kMaxStrategyId) {
+        err_out = "strategy_id fuori intervallo 101..399";
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    const std::size_t idx = agent_index(strategy_id);
+
+    states_[idx] = AgentScheduleState::Quarantined;
+    quarantine_reasons_[idx] = reason;
+    leases_[idx].state = AgentScheduleState::Quarantined;
+    maturities_[idx] = (pools_[idx] == PoolId::Live) ? AgentMaturityState::Retired : AgentMaturityState::Quarantined;
+    buckets_[idx] = 2; // QUARANTINED
+
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+    evaluator_.recalculate_all_ranks();
+
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
+    buckets_[idx] = m.bucket;
+
+    err_out.clear();
+    return true;
+}
+
+void MultiAgentScheduler::record_critical_error(std::int32_t strategy_id) noexcept {
+    if (strategy_id < kMinStrategyId || strategy_id > kMaxStrategyId) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    evaluator_.record_critical_error(strategy_id);
+    const std::size_t idx = agent_index(strategy_id);
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+}
+
+void MultiAgentScheduler::set_replay_drift(std::int32_t strategy_id, double drift_pct) noexcept {
+    if (strategy_id < kMinStrategyId || strategy_id > kMaxStrategyId) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    evaluator_.set_replay_drift(strategy_id, drift_pct);
+    const std::size_t idx = agent_index(strategy_id);
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+}
+
+void MultiAgentScheduler::recalculate_metrics(std::int32_t strategy_id) noexcept {
+    if (strategy_id < kMinStrategyId || strategy_id > kMaxStrategyId) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    const std::size_t idx = agent_index(strategy_id);
+    const double cur_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, cur_Ci, maturities_[idx]);
+    evaluator_.recalculate_all_ranks();
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
+    buckets_[idx] = m.bucket;
 }
 
 AdmissionDecision MultiAgentScheduler::submit_intent(
@@ -560,6 +680,9 @@ void MultiAgentScheduler::on_trade_closed(
     std::lock_guard<std::mutex> lock(mutex_);
     const std::size_t idx = agent_index(strategy_id);
 
+    std::int64_t open_ts = now_msc;
+    double cap_at_open = leases_[idx].capital_frozen_eur;
+
     // Chiusura BotActivitySegment
     if (active_segments_[idx].has_value()) {
         auto seg = *active_segments_[idx];
@@ -570,6 +693,8 @@ void MultiAgentScheduler::on_trade_closed(
         seg.swap = swap;
         seg.net_pnl = net_pnl;
         seg.is_open = false;
+        open_ts = seg.open_ts_msc;
+        cap_at_open = seg.capital_at_open_eur;
         const auto len = std::min(seg.close_reason.size() - 1, close_reason.size());
         for (std::size_t c = 0; c < len; ++c) {
             seg.close_reason[c] = close_reason[c];
@@ -585,10 +710,47 @@ void MultiAgentScheduler::on_trade_closed(
     last_lease_release_msc_[idx] = now_msc;
     last_trade_ts_msc_[idx] = now_msc;
 
-    if (qr == QuarantineReason::CapitalFloor) {
+    const bool is_sl = (net_pnl < 0.0) || (close_reason.find("SL") != std::string_view::npos);
+    evaluator_.record_trade(
+        strategy_id,
+        net_pnl,
+        gross_pnl,
+        commission,
+        swap,
+        cap_at_open,
+        open_ts,
+        now_msc,
+        is_sl);
+
+    const double current_Ci = ledger_.get_capital(pools_[idx], strategy_id);
+    evaluator_.recalculate_metrics(strategy_id, current_Ci, maturities_[idx]);
+
+    // Promotion gate evaluation
+    if (maturities_[idx] == AgentMaturityState::DemoProbation) {
+        std::string dummy;
+        if (evaluator_.evaluate_promotion_gate(strategy_id, dummy)) {
+            maturities_[idx] = AgentMaturityState::PromotionReady;
+            evaluator_.recalculate_metrics(strategy_id, current_Ci, maturities_[idx]);
+        }
+    }
+
+    // Auto-Demotion evaluation
+    const auto auto_demote = evaluator_.evaluate_auto_demotion(pools_[idx], strategy_id, current_Ci);
+    if (auto_demote.has_value() && qr == QuarantineReason::None) {
+        qr = *auto_demote;
+    }
+
+    evaluator_.recalculate_all_ranks();
+    const auto m = evaluator_.get_metrics(strategy_id);
+    efficiency_scores_[idx] = m.efficiency_score;
+    efficiency_ranks_[idx] = m.efficiency_rank;
+    buckets_[idx] = m.bucket;
+
+    if (qr != QuarantineReason::None) {
         states_[idx] = AgentScheduleState::Quarantined;
-        quarantine_reasons_[idx] = QuarantineReason::CapitalFloor;
+        quarantine_reasons_[idx] = qr;
         leases_[idx].state = AgentScheduleState::Quarantined;
+        maturities_[idx] = (pools_[idx] == PoolId::Live) ? AgentMaturityState::Retired : AgentMaturityState::Quarantined;
         buckets_[idx] = 2; // QUARANTINED
     } else {
         states_[idx] = AgentScheduleState::Cooldown;
