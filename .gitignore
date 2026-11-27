@@ -1,0 +1,19 @@
+# Directory di build e artifact generati
+build/
+out/
+.cache/
+
+# Database runtime SQLite WAL e stato layout UI
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.bin
+
+# File di log runtime
+logs/
+
+# File locali utente IDE
+*.user
+*.suo
+.vs/
+CMakeUserPresets.json

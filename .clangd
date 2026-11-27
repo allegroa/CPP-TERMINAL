@@ -1,0 +1,10 @@
+CompileFlags:
+  CompilationDatabase: build/debug-x64
+  Remove:
+    - /external:anglebrackets
+    - /external:W0
+    - /fp:precise
+    - /Zc:__cplusplus
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: Strict

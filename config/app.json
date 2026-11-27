@@ -1,0 +1,257 @@
+{
+  "accounts": [
+    {
+      "enabled": true,
+      "failsafe": {
+        "action": "FREEZE",
+        "ping_timeout_ms": 5000
+      },
+      "label": "Tickmill Demo",
+      "login": 25401092,
+      "managed_strategy_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "server": "TickmillEU-Demo",
+      "symbol_whitelist": [
+        "EURUSD",
+        "GBPUSD",
+        "DE40",
+        "USTEC",
+        "XAUUSD"
+      ],
+      "trading_enabled": true
+    },
+    {
+      "enabled": true,
+      "failsafe": {
+        "action": "CLOSE_OWN",
+        "ping_timeout_ms": 5000
+      },
+      "label": "Tickmill Live",
+      "login": 55740898,
+      "managed_strategy_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "server": "TickmillEU-Live",
+      "symbol_whitelist": [
+        "EURUSD",
+        "GBPUSD",
+        "DE40",
+        "USTEC",
+        "XAUUSD"
+      ],
+      "trading_enabled": true
+    }
+  ],
+  "databases": {
+    "journal_path": "E:/Software/CPP-TERMINAL/data/journal.db",
+    "telemetry_path": "E:/Software/CPP-TERMINAL/data/telemetry.db"
+  },
+  "logging": {
+    "async_policy": "overrun_oldest",
+    "directory": "E:/Software/CPP-TERMINAL/logs",
+    "gui_ring_buffer_lines": 20000,
+    "level": "info"
+  },
+  "risk": {
+    "kill_switch_mode": "HARD",
+    "max_ccy_exposure_lots": 0.2,
+    "max_consecutive_sl": 3,
+    "max_daily_dd_pct": 3.0,
+    "max_inflight_per_account": 4,
+    "max_margin_usage_pct": 15.0,
+    "max_orders_per_minute": 10,
+    "max_risk_per_trade_pct": 1.0,
+    "max_tick_age_ms": 3000,
+    "min_margin_level_pct": 250.0,
+    "rollover_blackout_server": {
+      "end": "00:10",
+      "start": "23:55"
+    }
+  },
+  "security": {
+    "allow_live_trading": true,
+    "secret_key_alias": "cpp_terminal_bridge_hmac",
+    "use_dpapi_secrets": true
+  },
+  "server": {
+    "bind_address": "127.0.0.1",
+    "default_max_frame_bytes": 65536,
+    "degraded_threshold_ms": 2000,
+    "heartbeat_interval_ms": 1000,
+    "heartbeat_timeout_ms": 3000,
+    "port": 26500
+  },
+  "strategies": [
+    {
+      "account_login": 55740898,
+      "account_server": "TickmillEU-Live",
+      "enabled": true,
+      "label": "NightOwl EURUSD Plateau v1.52",
+      "params": {
+        "atr_period": 14,
+        "bb_dev": 2.5,
+        "bb_period": 30,
+        "be_buffer_pts": 10.0,
+        "be_trigger_pts": 0.0,
+        "close_at_session_end": false,
+        "end_hour": 8,
+        "fixed_lot": 0.01,
+        "friday_rollover_filter": true,
+        "london_protection_hour": 8,
+        "max_atr_pts": 80.0,
+        "max_consecutive_sl": 2,
+        "max_daily_loss_money": 25.0,
+        "max_lots": 0.1,
+        "max_spread_pts": 20.0,
+        "risk_pct": 1.0,
+        "rsi_extreme": 22,
+        "rsi_period": 18,
+        "sl_pts": 110.0,
+        "start_hour": 3,
+        "tp_pts": 50.0,
+        "trailing_stop_pts": 0.0
+      },
+      "strategy_id": 2,
+      "symbol": "EURUSD",
+      "timeframe": "M5",
+      "type": "night_owl_mr"
+    },
+    {
+      "account_login": 55740898,
+      "account_server": "TickmillEU-Live",
+      "enabled": true,
+      "label": "NightOwl GBPUSD Plateau v1.52",
+      "params": {
+        "atr_period": 14,
+        "bb_dev": 2.4,
+        "bb_period": 40,
+        "be_buffer_pts": 10.0,
+        "be_trigger_pts": 0.0,
+        "close_at_session_end": false,
+        "end_hour": 8,
+        "fixed_lot": 0.01,
+        "friday_rollover_filter": true,
+        "london_protection_hour": 8,
+        "max_atr_pts": 80.0,
+        "max_consecutive_sl": 2,
+        "max_daily_loss_money": 25.0,
+        "max_lots": 0.1,
+        "max_spread_pts": 25.0,
+        "risk_pct": 1.0,
+        "rsi_extreme": 18,
+        "rsi_period": 10,
+        "sl_pts": 240.0,
+        "start_hour": 3,
+        "tp_pts": 80.0,
+        "trailing_stop_pts": 0.0
+      },
+      "strategy_id": 3,
+      "symbol": "GBPUSD",
+      "timeframe": "M5",
+      "type": "night_owl_mr"
+    },
+    {
+      "account_login": 55740898,
+      "account_server": "TickmillEU-Live",
+      "enabled": true,
+      "label": "MicroScalper EURUSD v1.20",
+      "params": {
+        "atr_period": 14,
+        "bb_dev": 2.0,
+        "bb_period": 20,
+        "be_buffer_pts": 8.0,
+        "be_trigger_pts": 30.0,
+        "close_friday_eod": true,
+        "ema_fast_period": 21,
+        "ema_trend_period": 200,
+        "end_hour": 20,
+        "fixed_lot": 0.01,
+        "friday_entry_cutoff_hour": 16,
+        "max_atr_pts": 80.0,
+        "max_bars_open": 30,
+        "max_consecutive_sl": 2,
+        "max_daily_loss_money": 25.0,
+        "max_lots": 0.1,
+        "max_spread_pts": 10.0,
+        "min_ema_slope_pts": 3.0,
+        "risk_pct": 1.0,
+        "sl_pts": 80.0,
+        "slope_lookback_bars": 5,
+        "start_hour": 8,
+        "stoch_buy_level": 20.0,
+        "stoch_d": 3,
+        "stoch_k": 5,
+        "stoch_sell_level": 80.0,
+        "stoch_slowing": 3,
+        "tp_pts": 50.0
+      },
+      "strategy_id": 4,
+      "symbol": "EURUSD",
+      "timeframe": "M5",
+      "type": "micro_scalper"
+    },
+    {
+      "account_login": 55740898,
+      "account_server": "TickmillEU-Live",
+      "enabled": true,
+      "label": "MicroScalper XAUUSD v1.20",
+      "params": {
+        "atr_period": 14,
+        "bb_dev": 2.0,
+        "bb_period": 20,
+        "be_buffer_pts": 25.0,
+        "be_trigger_pts": 100.0,
+        "close_friday_eod": true,
+        "ema_fast_period": 21,
+        "ema_trend_period": 200,
+        "end_hour": 20,
+        "fixed_lot": 0.01,
+        "friday_entry_cutoff_hour": 16,
+        "max_atr_pts": 450.0,
+        "max_bars_open": 25,
+        "max_consecutive_sl": 2,
+        "max_daily_loss_money": 35.0,
+        "max_lots": 0.1,
+        "max_spread_pts": 25.0,
+        "min_ema_slope_pts": 15.0,
+        "risk_pct": 1.0,
+        "sl_pts": 250.0,
+        "slope_lookback_bars": 5,
+        "start_hour": 8,
+        "stoch_buy_level": 20.0,
+        "stoch_d": 3,
+        "stoch_k": 5,
+        "stoch_sell_level": 80.0,
+        "stoch_slowing": 3,
+        "tp_pts": 180.0
+      },
+      "strategy_id": 5,
+      "symbol": "XAUUSD",
+      "timeframe": "M5",
+      "type": "micro_scalper"
+    }
+  ],
+  "ui": {
+    "framework": "qt6",
+    "jarvis_backdrop_enabled": true,
+    "jarvis_backdrop_opacity": 0.22,
+    "jarvis_fps": 30,
+    "layout_file": "E:/Software/CPP-TERMINAL/data/layout.bin",
+    "snapshot_hz": 25,
+    "theme": "jarvis_electric_blue"
+  }
+}
