@@ -124,3 +124,57 @@ private:
 };
 
 }  // namespace cpp_terminal::storage
+
+namespace bot26::storage {
+
+class IntentJournalMigrations {
+public:
+    static constexpr std::string_view kCreateSchedulerLeasesSql =
+        "CREATE TABLE IF NOT EXISTS scheduler_leases ("
+        "  pool_id TEXT NOT NULL,"
+        "  strategy_id INTEGER NOT NULL,"
+        "  slot_index INTEGER NOT NULL,"
+        "  state TEXT NOT NULL,"
+        "  client_order_id INTEGER NOT NULL,"
+        "  position_id INTEGER NOT NULL,"
+        "  reserved_margin_est REAL NOT NULL,"
+        "  allocated_capital_eur REAL NOT NULL,"
+        "  updated_ts_msc INTEGER NOT NULL,"
+        "  PRIMARY KEY(pool_id, strategy_id)"
+        ");";
+
+    static constexpr std::string_view kCreateAgentCapitalSql =
+        "CREATE TABLE IF NOT EXISTS agent_capital ("
+        "  pool_id TEXT NOT NULL,"
+        "  strategy_id INTEGER NOT NULL,"
+        "  capital_eur REAL NOT NULL,"
+        "  net_pnl_cum REAL NOT NULL,"
+        "  last_update_ts_msc INTEGER NOT NULL,"
+        "  last_deal_id INTEGER NOT NULL,"
+        "  PRIMARY KEY(pool_id, strategy_id)"
+        ");";
+
+    static constexpr std::string_view kCreateAgentLifecycleSql =
+        "CREATE TABLE IF NOT EXISTS agent_lifecycle ("
+        "  strategy_id INTEGER PRIMARY KEY,"
+        "  pool_mode TEXT NOT NULL,"
+        "  maturity_state TEXT NOT NULL,"
+        "  promoted_at_msc INTEGER NOT NULL,"
+        "  quarantine_reason TEXT NOT NULL,"
+        "  params_hash TEXT NOT NULL"
+        ");";
+
+    [[nodiscard]] static std::vector<std::string_view> get_all_s1_migration_statements() noexcept {
+        return {
+            kCreateSchedulerLeasesSql,
+            kCreateAgentCapitalSql,
+            kCreateAgentLifecycleSql
+        };
+    }
+};
+
+} // namespace bot26::storage
+
+namespace cpp_terminal::storage {
+using IntentJournalMigrations = bot26::storage::IntentJournalMigrations;
+}

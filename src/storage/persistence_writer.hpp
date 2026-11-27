@@ -163,3 +163,96 @@ private:
 };
 
 }  // namespace cpp_terminal::storage
+
+namespace bot26::storage {
+
+class PersistenceWriterMigrations {
+public:
+    static constexpr std::string_view kCreateBotActivitySegmentsSql =
+        "CREATE TABLE IF NOT EXISTS bot_activity_segments ("
+        "  segment_id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  pool_id TEXT NOT NULL,"
+        "  strategy_id INTEGER NOT NULL,"
+        "  account_id INTEGER NOT NULL,"
+        "  symbol TEXT NOT NULL,"
+        "  side TEXT NOT NULL,"
+        "  open_ts_msc INTEGER NOT NULL,"
+        "  close_ts_msc INTEGER NOT NULL,"
+        "  volume REAL NOT NULL,"
+        "  entry_price REAL NOT NULL,"
+        "  exit_price REAL NOT NULL,"
+        "  gross_pnl REAL NOT NULL,"
+        "  commission REAL NOT NULL,"
+        "  swap REAL NOT NULL,"
+        "  net_pnl REAL NOT NULL,"
+        "  capital_at_open_eur REAL NOT NULL,"
+        "  close_reason TEXT NOT NULL,"
+        "  is_open INTEGER NOT NULL"
+        ");";
+
+    static constexpr std::string_view kCreateSegmentsTimeIndexSql =
+        "CREATE INDEX IF NOT EXISTS idx_segments_time ON bot_activity_segments(open_ts_msc, close_ts_msc);";
+
+    static constexpr std::string_view kCreateSchedulerEventsSql =
+        "CREATE TABLE IF NOT EXISTS scheduler_events ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  ts_msc INTEGER NOT NULL,"
+        "  pool_id TEXT NOT NULL,"
+        "  strategy_id INTEGER NOT NULL,"
+        "  from_state TEXT NOT NULL,"
+        "  to_state TEXT NOT NULL,"
+        "  allocated_capital_eur REAL NOT NULL,"
+        "  capital_cap_eur REAL NOT NULL,"
+        "  active_slots INTEGER NOT NULL,"
+        "  detail TEXT NOT NULL"
+        ");";
+
+    static constexpr std::string_view kCreateCcyExposureSamplesSql =
+        "CREATE TABLE IF NOT EXISTS ccy_exposure_samples ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  ts_msc INTEGER NOT NULL,"
+        "  pool_id TEXT NOT NULL,"
+        "  ccy TEXT NOT NULL,"
+        "  direction TEXT NOT NULL,"
+        "  allocated_eur REAL NOT NULL"
+        ");";
+
+    static constexpr std::string_view kCreateSentimentSnapshotsSql =
+        "CREATE TABLE IF NOT EXISTS sentiment_snapshots ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  scope TEXT NOT NULL,"
+        "  score REAL NOT NULL,"
+        "  confidence REAL NOT NULL,"
+        "  ts_msc INTEGER NOT NULL,"
+        "  model_version TEXT NOT NULL,"
+        "  source TEXT NOT NULL,"
+        "  ttl_ms INTEGER NOT NULL"
+        ");";
+
+    static constexpr std::string_view kCreateClusterEventsSql =
+        "CREATE TABLE IF NOT EXISTS cluster_events ("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  ts_msc INTEGER NOT NULL,"
+        "  node_id TEXT NOT NULL,"
+        "  event_type TEXT NOT NULL,"
+        "  latency_us INTEGER NOT NULL,"
+        "  detail TEXT NOT NULL"
+        ");";
+
+    [[nodiscard]] static std::vector<std::string_view> get_all_s1_migration_statements() noexcept {
+        return {
+            kCreateBotActivitySegmentsSql,
+            kCreateSegmentsTimeIndexSql,
+            kCreateSchedulerEventsSql,
+            kCreateCcyExposureSamplesSql,
+            kCreateSentimentSnapshotsSql,
+            kCreateClusterEventsSql
+        };
+    }
+};
+
+} // namespace bot26::storage
+
+namespace cpp_terminal::storage {
+using PersistenceWriterMigrations = bot26::storage::PersistenceWriterMigrations;
+}

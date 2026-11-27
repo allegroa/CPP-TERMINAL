@@ -191,6 +191,9 @@ add_library(cpp_terminal_core STATIC
     src/storage/intent_journal.cpp
     src/storage/persistence_writer.cpp
     src/storage/sqlite_smoke.cpp
+    src/scheduler/capital_ledger.cpp
+    src/scheduler/universe_selector.cpp
+    src/scheduler/multi_agent_scheduler.cpp
 )
 target_include_directories(cpp_terminal_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(cpp_terminal_core PUBLIC
@@ -327,6 +330,9 @@ if(CPP_TERMINAL_BUILD_TESTS)
         tests/unit/test_m6_hardening_ops.cpp
         tests/unit/test_m7_bot_launcher.cpp
         tests/unit/test_m8_optimizer.cpp
+        tests/unit/test_s1_scheduler_storage.cpp
+        tests/unit/test_s2_capital_universe.cpp
+        tests/unit/test_s3_scheduler_fsm.cpp
     )
     target_link_libraries(cpp_terminal_tests PRIVATE
         cpp_terminal_core

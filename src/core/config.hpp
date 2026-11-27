@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/types.hpp"
+#include "scheduler/scheduler_types.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -10,7 +11,91 @@
 #include <string_view>
 #include <vector>
 
+namespace bot26::core {
+
+struct ArbitrationWeightsConfig {
+    double w_distance{0.35};
+    double w_rr{0.25};
+    double w_efficiency{0.25};
+    double w_sentiment{0.15};
+};
+
+struct SchedulerConfig {
+    bot26::scheduler::SuspensionPolicy default_policy{bot26::scheduler::SuspensionPolicy::StrictGlobalSuspend};
+    std::int32_t max_active_slots_demo{100};
+    std::int32_t k_max_live{3};
+    std::int32_t max_bots_per_symbol{5};
+    std::int32_t lease_timeout_sec{10};
+    ArbitrationWeightsConfig arbitration_weights{};
+};
+
+struct CapitalModelConfig {
+    double bot_capital_base_eur{1000.0};
+    double capital_cap_eur{100000.0};
+    double capital_min_eur{500.0};
+    double capital_max_eur{3000.0};
+    double risk_per_trade_pct{1.0};
+    double ccy_dir_cap_pct{15.0};
+};
+
+struct PromotionGateConfig {
+    std::int32_t min_closed_trades{30};
+    std::int32_t min_active_days{20};
+    double min_profit_factor{1.30};
+    double max_drawdown_pct{3.0};
+    double min_sqn{1.20};
+    double max_drift_vs_replay_pct{30.0};
+    std::int32_t max_critical_errors{0};
+    double min_capital_eur{1000.0};
+    bool auto_promote_to_live{false};
+};
+
+struct AutoDemotionConfig {
+    std::int32_t consecutive_sl_limit{4};
+    double max_bot_drawdown_pct{5.0};
+    double rolling_20_pf_floor{0.85};
+};
+
+struct ClusterConfig {
+    std::string primary_node_id{"PC-109"};
+    std::string primary_url{"http://192.168.1.109:11434/api/generate"};
+    std::string model{"qwen3.8:27b"};
+    double temperature{0.0};
+    std::string format{"json"};
+    std::int64_t ttl_ms{900000};
+    std::int32_t heartbeat_ms{1000};
+    std::int32_t degraded_threshold{3};
+    std::int32_t offline_threshold{10};
+    std::vector<std::string> allowlist{"192.168.1.109", "127.0.0.1"};
+};
+
+struct ManagedStrategyIdsConfig {
+    std::int32_t min{101};
+    std::int32_t max{399};
+};
+
+struct AppConfig {
+    SchedulerConfig          scheduler{};
+    CapitalModelConfig       capital_model{};
+    PromotionGateConfig      promotion_gate{};
+    AutoDemotionConfig       auto_demotion{};
+    ClusterConfig            cluster{};
+    ManagedStrategyIdsConfig managed_strategy_ids{};
+
+    [[nodiscard]] bool validate() const noexcept;
+};
+
+} // namespace bot26::core
+
 namespace cpp_terminal::core {
+
+using ArbitrationWeightsConfig = bot26::core::ArbitrationWeightsConfig;
+using SchedulerConfig = bot26::core::SchedulerConfig;
+using CapitalModelConfig = bot26::core::CapitalModelConfig;
+using PromotionGateConfig = bot26::core::PromotionGateConfig;
+using AutoDemotionConfig = bot26::core::AutoDemotionConfig;
+using ClusterConfig = bot26::core::ClusterConfig;
+using ManagedStrategyIdsConfig = bot26::core::ManagedStrategyIdsConfig;
 
 struct ServerConfig {
     std::string bind_address = "127.0.0.1";
@@ -105,6 +190,16 @@ struct AppConfig {
     LoggingConfig logging;
     UiConfig ui;
     std::vector<StrategyInstanceConfig> strategies;
+
+    // Scheduler & Cluster extensions
+    SchedulerConfig scheduler;
+    CapitalModelConfig capital_model;
+    PromotionGateConfig promotion_gate;
+    AutoDemotionConfig auto_demotion;
+    ClusterConfig cluster;
+    ManagedStrategyIdsConfig managed_strategy_ids;
+
+    [[nodiscard]] bool validate() const noexcept;
 };
 
 // Carica e valida la configurazione da stringa JSON (lancia std::runtime_error se invalida)

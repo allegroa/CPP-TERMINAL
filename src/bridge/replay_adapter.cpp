@@ -1,6 +1,7 @@
 #include "bridge/replay_adapter.hpp"
 
 #include "risk/position_sizer.hpp"
+#include "scheduler/multi_agent_scheduler.hpp"
 
 #include <algorithm>
 #include <array>
@@ -654,6 +655,47 @@ execution::SubmitResult ReplayAdapter::submit_order(const risk::OrderIntent& int
     }
     const auto& spec = *sp_opt;
 
+    if (scheduler_) {
+        bot26::scheduler::OpenIntent sch_in{};
+        sch_in.strategy_id = intent.strategy_id;
+        sch_in.pool = (replay_cfg_.account.server.find("Live") != std::string::npos)
+            ? bot26::scheduler::PoolId::Live
+            : bot26::scheduler::PoolId::Demo;
+        const auto sym_len = std::min(sch_in.symbol.size() - 1, intent.symbol.size());
+        for (std::size_t c = 0; c < sym_len; ++c) {
+            sch_in.symbol[c] = intent.symbol[c];
+        }
+        sch_in.symbol[sym_len] = '\0';
+        sch_in.side = (intent.side == "BUY") ? 0 : 1;
+        sch_in.sl_price = intent.sl;
+        sch_in.tp_price = intent.tp;
+        sch_in.signal_ts_msc = clock_.wall_ms();
+
+        bot26::scheduler::SymbolSpecStub stub{};
+        stub.margin_initial_001 = 33.0;
+        stub.min_sl_loss_001 = 10.0;
+        stub.raw_cost_pts = (tk_opt.has_value()) ? spec.spread_points(tk_opt->bid, tk_opt->ask) : 1.5;
+
+        const double proj_ml = (margin_ > 0.0) ? (equity_ / margin_ * 100.0) : 1000.0;
+        auto dec = scheduler_->submit_intent(
+            sch_in,
+            stub,
+            equity_,
+            margin_,
+            stub.margin_initial_001,
+            proj_ml,
+            (replay_cfg_.margin_mode == core::MarginMode::Hedging),
+            clock_.wall_ms());
+        if (!dec.admitted) {
+            ++orders_rejected_;
+            res.accepted = false;
+            res.risk_decision.rule_id = "ERR_SCHED_NO_SLOT_OR_BUDGET";
+            res.risk_decision.reason = dec.reason_detail;
+            res.initial_state = execution::OrderState::Rejected;
+            return res;
+        }
+    }
+
     if (replay_cfg_.fidelity == ReplayFidelity::L2_BrokerConstraints && replay_cfg_.enable_risk_manager) {
         risk::PreTradeContext ctx;
         ctx.session = *account_snapshot(replay_cfg_.account);
@@ -869,6 +911,10 @@ void ReplayAdapter::execute_place_now(const risk::OrderIntent& intent, core::Cli
     }
     ++orders_filled_;
 
+    if (scheduler_) {
+        scheduler_->on_order_filled(intent.strategy_id, coid, pos_id, fill_px, intent.volume, tk.time_msc);
+    }
+
     if (order_update_cb_) {
         strategy::StrategyOrderUpdate upd;
         upd.client_order_id = coid;
@@ -962,6 +1008,19 @@ void ReplayAdapter::close_position_internal(
     const core::StrategyId sid = core::extract_strategy_id(pos.magic);
     if (risk_) {
         risk_->record_trade_closed_pnl(replay_cfg_.account, sid, net_trade_pnl);
+    }
+
+    if (scheduler_) {
+        scheduler_->on_trade_closed(
+            static_cast<std::int32_t>(sid),
+            pos.position_id,
+            gross_pnl,
+            comm_out,
+            swap,
+            net_trade_pnl,
+            close_px,
+            reason_str,
+            clock_.wall_ms());
     }
 
     if (replay_cfg_.collect_deals) {

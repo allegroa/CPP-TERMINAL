@@ -1,4 +1,60 @@
 {
+  "scheduler": {
+    "default_policy": "STRICT_GLOBAL_SUSPEND",
+    "max_active_slots_demo": 100,
+    "k_max_live": 3,
+    "max_bots_per_symbol": 5,
+    "lease_timeout_sec": 10,
+    "arbitration_weights": {
+      "w_distance": 0.35,
+      "w_rr": 0.25,
+      "w_efficiency": 0.25,
+      "w_sentiment": 0.15
+    }
+  },
+  "capital_model": {
+    "bot_capital_base_eur": 1000.0,
+    "capital_cap_eur": 100000.0,
+    "capital_min_eur": 500.0,
+    "capital_max_eur": 3000.0,
+    "risk_per_trade_pct": 1.0,
+    "ccy_dir_cap_pct": 15.0
+  },
+  "promotion_gate": {
+    "min_closed_trades": 30,
+    "min_active_days": 20,
+    "min_profit_factor": 1.30,
+    "max_drawdown_pct": 3.0,
+    "min_sqn": 1.20,
+    "max_drift_vs_replay_pct": 30.0,
+    "max_critical_errors": 0,
+    "min_capital_eur": 1000.0,
+    "auto_promote_to_live": false
+  },
+  "auto_demotion": {
+    "consecutive_sl_limit": 4,
+    "max_bot_drawdown_pct": 5.0,
+    "rolling_20_pf_floor": 0.85
+  },
+  "cluster": {
+    "primary_node_id": "PC-109",
+    "primary_url": "http://192.168.1.109:11434/api/generate",
+    "model": "qwen3.8:27b",
+    "temperature": 0.0,
+    "format": "json",
+    "ttl_ms": 900000,
+    "heartbeat_ms": 1000,
+    "degraded_threshold": 3,
+    "offline_threshold": 10,
+    "allowlist": [
+      "192.168.1.109",
+      "127.0.0.1"
+    ]
+  },
+  "managed_strategy_ids": {
+    "min": 101,
+    "max": 399
+  },
   "accounts": [
     {
       "enabled": true,

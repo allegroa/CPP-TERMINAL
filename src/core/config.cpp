@@ -206,6 +206,79 @@ AppConfig load_config_from_string(std::string_view json_text) {
         }
     }
 
+    if (root.contains("scheduler")) {
+        const auto& s = root.at("scheduler");
+        if (s.contains("default_policy")) {
+            const auto pol = s.at("default_policy").get<std::string>();
+            if (pol == "PER_BOT_CAPITAL_ADMISSION") {
+                cfg.scheduler.default_policy = bot26::scheduler::SuspensionPolicy::PerBotCapitalAdmission;
+            } else {
+                cfg.scheduler.default_policy = bot26::scheduler::SuspensionPolicy::StrictGlobalSuspend;
+            }
+        }
+        read_opt(s, "max_active_slots_demo", cfg.scheduler.max_active_slots_demo);
+        read_opt(s, "k_max_live", cfg.scheduler.k_max_live);
+        read_opt(s, "max_bots_per_symbol", cfg.scheduler.max_bots_per_symbol);
+        read_opt(s, "lease_timeout_sec", cfg.scheduler.lease_timeout_sec);
+        if (s.contains("arbitration_weights")) {
+            const auto& w = s.at("arbitration_weights");
+            read_opt(w, "w_distance", cfg.scheduler.arbitration_weights.w_distance);
+            read_opt(w, "w_rr", cfg.scheduler.arbitration_weights.w_rr);
+            read_opt(w, "w_efficiency", cfg.scheduler.arbitration_weights.w_efficiency);
+            read_opt(w, "w_sentiment", cfg.scheduler.arbitration_weights.w_sentiment);
+        }
+    }
+
+    if (root.contains("capital_model")) {
+        const auto& c = root.at("capital_model");
+        read_opt(c, "bot_capital_base_eur", cfg.capital_model.bot_capital_base_eur);
+        read_opt(c, "capital_cap_eur", cfg.capital_model.capital_cap_eur);
+        read_opt(c, "capital_min_eur", cfg.capital_model.capital_min_eur);
+        read_opt(c, "capital_max_eur", cfg.capital_model.capital_max_eur);
+        read_opt(c, "risk_per_trade_pct", cfg.capital_model.risk_per_trade_pct);
+        read_opt(c, "ccy_dir_cap_pct", cfg.capital_model.ccy_dir_cap_pct);
+    }
+
+    if (root.contains("promotion_gate")) {
+        const auto& p = root.at("promotion_gate");
+        read_opt(p, "min_closed_trades", cfg.promotion_gate.min_closed_trades);
+        read_opt(p, "min_active_days", cfg.promotion_gate.min_active_days);
+        read_opt(p, "min_profit_factor", cfg.promotion_gate.min_profit_factor);
+        read_opt(p, "max_drawdown_pct", cfg.promotion_gate.max_drawdown_pct);
+        read_opt(p, "min_sqn", cfg.promotion_gate.min_sqn);
+        read_opt(p, "max_drift_vs_replay_pct", cfg.promotion_gate.max_drift_vs_replay_pct);
+        read_opt(p, "max_critical_errors", cfg.promotion_gate.max_critical_errors);
+        read_opt(p, "min_capital_eur", cfg.promotion_gate.min_capital_eur);
+        read_opt(p, "auto_promote_to_live", cfg.promotion_gate.auto_promote_to_live);
+    }
+
+    if (root.contains("auto_demotion")) {
+        const auto& d = root.at("auto_demotion");
+        read_opt(d, "consecutive_sl_limit", cfg.auto_demotion.consecutive_sl_limit);
+        read_opt(d, "max_bot_drawdown_pct", cfg.auto_demotion.max_bot_drawdown_pct);
+        read_opt(d, "rolling_20_pf_floor", cfg.auto_demotion.rolling_20_pf_floor);
+    }
+
+    if (root.contains("cluster")) {
+        const auto& cl = root.at("cluster");
+        read_opt(cl, "primary_node_id", cfg.cluster.primary_node_id);
+        read_opt(cl, "primary_url", cfg.cluster.primary_url);
+        read_opt(cl, "model", cfg.cluster.model);
+        read_opt(cl, "temperature", cfg.cluster.temperature);
+        read_opt(cl, "format", cfg.cluster.format);
+        read_opt(cl, "ttl_ms", cfg.cluster.ttl_ms);
+        read_opt(cl, "heartbeat_ms", cfg.cluster.heartbeat_ms);
+        read_opt(cl, "degraded_threshold", cfg.cluster.degraded_threshold);
+        read_opt(cl, "offline_threshold", cfg.cluster.offline_threshold);
+        read_opt(cl, "allowlist", cfg.cluster.allowlist);
+    }
+
+    if (root.contains("managed_strategy_ids")) {
+        const auto& m = root.at("managed_strategy_ids");
+        read_opt(m, "min", cfg.managed_strategy_ids.min);
+        read_opt(m, "max", cfg.managed_strategy_ids.max);
+    }
+
     validate_config(cfg);
     return cfg;
 }
@@ -300,4 +373,98 @@ void save_accounts_to_config_file(
     write_config_root_atomic(file_path, root);
 }
 
+bool AppConfig::validate() const noexcept {
+    bot26::core::AppConfig helper{
+        scheduler,
+        capital_model,
+        promotion_gate,
+        auto_demotion,
+        cluster,
+        managed_strategy_ids
+    };
+    return helper.validate();
+}
+
 }  // namespace cpp_terminal::core
+
+namespace bot26::core {
+
+bool AppConfig::validate() const noexcept {
+    // 1. Scheduler validation
+    if (scheduler.max_active_slots_demo < 1 || scheduler.max_active_slots_demo > 200) {
+        return false;
+    }
+    if (scheduler.k_max_live < 1 || scheduler.k_max_live > 10) {
+        return false;
+    }
+    if (scheduler.max_bots_per_symbol < 1 || scheduler.max_bots_per_symbol > 50) {
+        return false;
+    }
+    if (scheduler.lease_timeout_sec < 1 || scheduler.lease_timeout_sec > 60) {
+        return false;
+    }
+
+    // Arbitration weights check
+    const auto& w = scheduler.arbitration_weights;
+    if (w.w_distance < 0.0 || w.w_rr < 0.0 || w.w_efficiency < 0.0 || w.w_sentiment < 0.0) {
+        return false;
+    }
+
+    // 2. Capital Model validation
+    if (capital_model.bot_capital_base_eur <= 0.0 || capital_model.capital_cap_eur <= 0.0) {
+        return false;
+    }
+    if (capital_model.capital_min_eur <= 0.0 || capital_model.capital_min_eur > capital_model.bot_capital_base_eur) {
+        return false;
+    }
+    if (capital_model.capital_max_eur < capital_model.bot_capital_base_eur) {
+        return false;
+    }
+    if (capital_model.risk_per_trade_pct <= 0.0 || capital_model.risk_per_trade_pct > 5.0) {
+        return false;
+    }
+    if (capital_model.ccy_dir_cap_pct <= 0.0 || capital_model.ccy_dir_cap_pct > 50.0) {
+        return false;
+    }
+
+    // 3. Promotion Gate validation
+    if (promotion_gate.min_closed_trades < 1 || promotion_gate.min_active_days < 1) {
+        return false;
+    }
+    if (promotion_gate.min_profit_factor < 1.0 || promotion_gate.max_drawdown_pct <= 0.0 || promotion_gate.max_drawdown_pct > 50.0) {
+        return false;
+    }
+    if (promotion_gate.min_sqn <= 0.0 || promotion_gate.min_capital_eur < capital_model.capital_min_eur) {
+        return false;
+    }
+
+    // 4. Auto Demotion validation
+    if (auto_demotion.consecutive_sl_limit < 1 || auto_demotion.max_bot_drawdown_pct <= 0.0) {
+        return false;
+    }
+    if (auto_demotion.rolling_20_pf_floor <= 0.0) {
+        return false;
+    }
+
+    // 5. Cluster & Allowlist
+    if (cluster.primary_url.empty() || cluster.model.empty()) {
+        return false;
+    }
+    if (cluster.allowlist.empty()) {
+        return false;
+    }
+    for (const auto& ip : cluster.allowlist) {
+        if (ip == "0.0.0.0") {
+            return false;
+        }
+    }
+
+    // 6. Strategy IDs
+    if (managed_strategy_ids.min < 101 || managed_strategy_ids.max > 399 || managed_strategy_ids.min > managed_strategy_ids.max) {
+        return false;
+    }
+
+    return true;
+}
+
+} // namespace bot26::core

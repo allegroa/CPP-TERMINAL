@@ -22,6 +22,10 @@
 #include <string>
 #include <vector>
 
+namespace bot26::scheduler {
+class MultiAgentScheduler;
+}
+
 namespace cpp_terminal::bridge {
 
 enum class ReplayFidelity : std::uint8_t {
@@ -88,6 +92,8 @@ public:
     void register_symbol_spec(const market::SymbolSpec& spec);
     void set_order_update_callback(
         std::function<void(const core::AccountKey&, const strategy::StrategyOrderUpdate&)> cb);
+    void set_scheduler(bot26::scheduler::MultiAgentScheduler* scheduler) noexcept { scheduler_ = scheduler; }
+    [[nodiscard]] bot26::scheduler::MultiAgentScheduler* scheduler() const noexcept { return scheduler_; }
 
     [[nodiscard]] const core::SimulatedClock& clock() const noexcept { return clock_; }
 
@@ -254,6 +260,7 @@ private:
     std::uint64_t orders_submitted_ = 0u;
     std::uint64_t orders_filled_ = 0u;
     std::uint64_t orders_rejected_ = 0u;
+    bot26::scheduler::MultiAgentScheduler* scheduler_{nullptr};
 };
 
 }  // namespace cpp_terminal::bridge
